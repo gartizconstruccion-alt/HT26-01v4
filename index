@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GARTIZ — Control de Trabajadores</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Arial,sans-serif;background:#f4f6f8;color:#1a1a1a;font-size:14px;}
+.nav{background:#1D9E75;color:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:50;}
+.nav-title{font-size:15px;font-weight:700;}
+.nav-sub{font-size:10px;opacity:.8;}
+.nav-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.sync-btn{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:6px;padding:4px 11px;font-size:12px;cursor:pointer;}
+.tabs{display:flex;background:#fff;border-bottom:1px solid #ddd;padding:0 12px;overflow-x:auto;}
+.tab{padding:9px 13px;font-size:12px;cursor:pointer;border:none;background:transparent;color:#666;border-bottom:3px solid transparent;white-space:nowrap;}
+.tab.on{color:#1D9E75;border-bottom-color:#1D9E75;font-weight:700;}
+.pg{display:none;padding:14px;}.pg.on{display:block;}
+input,select{border:1px solid #ccc;border-radius:6px;padding:6px 9px;font-size:13px;background:#fff;color:#1a1a1a;outline:none;font-family:Arial,sans-serif;}
+input:focus,select:focus{border-color:#1D9E75;}
+.btn{border:1px solid #ccc;border-radius:6px;padding:5px 12px;font-size:12px;background:#fff;color:#1a1a1a;cursor:pointer;font-family:Arial,sans-serif;white-space:nowrap;}
+.btn:hover{background:#f0f0f0;}
+.btn.g{background:#1D9E75;color:#fff;border-color:#1D9E75;}.btn.g:hover{background:#0F6E56;}
+.btn.b{background:#185FA5;color:#fff;border-color:#185FA5;}
+.btn.r{color:#E24B4A;border-color:#E24B4A;}.btn.r:hover{background:#FFEEEE;}
+.btn.era{background:#D85A30;color:#fff;border-color:#D85A30;}
+.btn.era-on{background:#7B1D00;color:#fff;border-color:#7B1D00;}
+.btn.sm{padding:3px 9px;font-size:11px;}
+.card{background:#fff;border:1px solid #e0e0e0;border-radius:10px;padding:14px;margin-bottom:12px;}
+.form-row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;}
+.fg{display:flex;flex-direction:column;gap:3px;flex:1;min-width:100px;}
+.fg label{font-size:11px;color:#666;font-weight:600;}
+.fg input,.fg select{width:100%;}
+.wcard{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+.ava{width:34px;height:34px;border-radius:50%;background:#E1F5EE;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#0F6E56;flex-shrink:0;}
+.obra-item{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:9px 12px;display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+.cal-nav{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+.mth{font-size:14px;font-weight:700;min-width:148px;text-align:center;color:#1a1a1a;background:#fff;border-radius:6px;padding:4px 10px;border:1px solid #ddd;}
+.erase-bar{padding:9px 14px;background:#FFDDCC;border:2px solid #D85A30;border-radius:8px;margin-bottom:10px;font-size:12px;color:#7B1D00;font-weight:600;display:none;}
+.erase-bar.on{display:block;}
+.ley{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;font-size:11px;color:#555;}
+.ley-item{display:flex;align-items:center;gap:4px;}
+.ley-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;border:1px solid rgba(0,0,0,.1);}
+.cal-wrap{overflow-x:auto;border-radius:8px;border:1px solid #e0e0e0;}
+table.cal{border-collapse:collapse;width:100%;min-width:820px;font-size:11px;background:#fff;}
+table.cal th{background:#f5f5f5;padding:4px 2px;text-align:center;border:1px solid #e8e8e8;white-space:nowrap;font-weight:700;font-size:10px;}
+table.cal th.sl{text-align:left;min-width:130px;position:sticky;left:0;z-index:3;background:#f5f5f5;}
+table.cal th.sth{background:#E8F5F0;color:#0F6E56;font-size:10px;border-left:2px solid #1D9E75;}
+table.cal td{padding:2px;border:1px solid #f0f0f0;text-align:center;vertical-align:middle;}
+table.cal td.nc{text-align:left;background:#fff;padding:4px 7px;min-width:130px;white-space:nowrap;position:sticky;left:0;z-index:1;border-right:1px solid #ddd;}
+table.cal tr:nth-child(even) td.nc{background:#fafafa;}
+table.cal td.sc{background:#F0FAF5;border-left:2px solid #1D9E75;font-size:10px;padding:3px 5px;vertical-align:middle;min-width:85px;}
+.sv{font-weight:700;color:#0F6E56;display:block;line-height:1.6;}
+.sv2{color:#888;display:block;line-height:1.6;}
+.sv3{color:#D85A30;font-weight:700;display:block;line-height:1.6;}
+.sv4{color:#E24B4A;font-weight:700;display:block;line-height:1.6;}
+.sv5{color:#0F6E56;font-weight:700;display:block;line-height:1.6;}
+.dc{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:28px;}
+.db{width:24px;height:24px;border-radius:50%;border:1px solid #ddd;background:#fff;cursor:pointer;font-size:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700;}
+.db.W{background:#1D9E75;border-color:#0F6E56;color:#fff;}
+.db.X{background:#FAEEDA;border-color:#BA7517;color:#633806;}
+.db.F{background:#DBEAFE;border-color:#185FA5;color:#0C447C;}
+.db.B{background:#FAECE7;border-color:#D85A30;color:#993C1D;}
+.db.A{background:#F1EFE8;border-color:#888;color:#444;}
+.db.V{background:#CFFAFE;border-color:#0891B2;color:#164E63;}
+.db.L{background:#FCE7F3;border-color:#DB2777;color:#831843;}
+.db.DOM{background:#f5f5f5;color:#ccc;}
+.db.SEL{background:#2563EB!important;border-color:#1D4ED8!important;color:#fff!important;outline:3px solid #93C5FD;}
+.multisel-bar{padding:10px 14px;background:#EFF6FF;border:2px solid #3B82F6;border-radius:8px;margin-bottom:10px;display:none;flex-wrap:wrap;gap:8px;align-items:center;}
+.multisel-bar.on{display:flex;}
+.ms-btn{border:1px solid #ccc;border-radius:6px;padding:4px 10px;font-size:11px;background:#fff;color:#1a1a1a;cursor:pointer;font-family:Arial,sans-serif;}
+.ms-btn:hover{background:#f0f0f0;}
+.ms-btn.W{background:#1D9E75;color:#fff;border-color:#1D9E75;}
+.ms-btn.X{background:#FAEEDA;color:#633806;border-color:#BA7517;}
+.ms-btn.F{background:#DBEAFE;color:#0C447C;border-color:#185FA5;}
+.ms-btn.B{background:#FAECE7;color:#993C1D;border-color:#D85A30;}
+.ms-btn.A{background:#F1EFE8;color:#444;border-color:#888;}
+.ms-btn.V{background:#CFFAFE;color:#164E63;border-color:#0891B2;}
+.ms-btn.L{background:#FCE7F3;color:#831843;border-color:#DB2777;}
+.ms-btn.cancel{color:#E24B4A;border-color:#E24B4A;}
+.erase-active .db.W:hover,.erase-active .db.X:hover,.erase-active .db.F:hover,.erase-active .db.B:hover,.erase-active .db.A:hover,.erase-active .db.V:hover,.erase-active .db.L:hover{background:#E24B4A!important;border-color:#A32D2D!important;color:#fff!important;}
+.dl{font-size:8px;color:#999;max-width:28px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cb{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;border:1px solid;}
+.cb.none{background:#f5f5f5;color:#888;border-color:#ddd;}
+.cb.ok{background:#E1F5EE;color:#0F6E56;border-color:#9FE1CB;}
+.cb.warn{background:#FAECE7;color:#993C1D;border-color:#F5C4B3;}
+.cb.neg{background:#FFEEEE;color:#A32D2D;border-color:#F5C0C0;}
+td.tc{font-weight:700;color:#0F6E56;white-space:nowrap;padding:4px 5px;}
+.frow td{background:#E8F5F0;font-weight:700;font-size:10px;}
+.arr-badge{display:inline-block;background:#FFF3CD;border:1px solid #FFC107;border-radius:4px;padding:1px 5px;font-size:9px;color:#6D4C00;margin-top:1px;}
+.scards{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:14px;}
+.scard{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:10px;}
+.slbl{font-size:10px;color:#888;margin-bottom:2px;font-weight:600;}
+.sval{font-size:18px;font-weight:700;}
+.green{color:#0F6E56;}.ora{color:#D85A30;}.red{color:#E24B4A;}.blue{color:#185FA5;}
+table.rt{width:100%;border-collapse:collapse;font-size:12px;background:#fff;}
+table.rt th{background:#f5f5f5;padding:7px 8px;text-align:left;border:1px solid #e0e0e0;font-weight:700;font-size:11px;}
+table.rt td{padding:6px 8px;border:1px solid #f0f0f0;}
+table.rt tr:hover td{background:#fafafa;}
+.bge{display:inline-block;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:700;}
+.bg-g{background:#E1F5EE;color:#0F6E56;}.bg-r{background:#FFEEEE;color:#A32D2D;}.bg-b{background:#E6F1FB;color:#0C447C;}.bg-gr{background:#f5f5f5;color:#555;}.bg-neg{background:#FFEEEE;color:#E24B4A;}.bg-arr{background:#FFF3CD;color:#6D4C00;}.bg-ora{background:#FFF0E6;color:#D85A30;}
+.nom-card{background:#fff;border:1px solid #e0e0e0;border-radius:10px;margin-bottom:10px;overflow:hidden;}
+.nom-head{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#f5f5f5;border-bottom:1px solid #e0e0e0;}
+.nom-body{padding:14px;}
+.nom-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px;}
+.nom-item{background:#f9f9f9;border:1px solid #eee;border-radius:8px;padding:10px;}
+.nom-lbl{font-size:10px;color:#888;margin-bottom:3px;font-weight:600;}
+.nom-val{font-size:16px;font-weight:700;}
+.nom-desglose{background:#F0FAF5;border:1px solid #9FE1CB;border-radius:8px;padding:10px 14px;font-size:12px;}
+.nom-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #D4F0E4;}
+.nom-row:last-child{border:none;font-weight:700;font-size:13px;padding-top:8px;}
+.nom-estado{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.nom-estado.ok{background:#E1F5EE;color:#0F6E56;}
+.nom-estado.parcial{background:#FFF3CD;color:#856404;}
+.nom-estado.pdte{background:#FFEEEE;color:#A32D2D;}
+.obra-blq{background:#fff;border:1px solid #e0e0e0;border-radius:10px;margin-bottom:16px;overflow:hidden;}
+.obra-blq-head{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #e0e0e0;}
+.obra-dot{width:16px;height:16px;border-radius:50%;flex-shrink:0;border:2px solid rgba(0,0,0,.1);}
+.obra-blq-name{font-size:15px;font-weight:700;flex:1;}
+.obra-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;padding:12px 16px;background:#f9f9f9;border-bottom:1px solid #e0e0e0;}
+.obra-stat{text-align:center;}
+.obra-stat-val{font-size:17px;font-weight:700;}
+.obra-stat-lbl{font-size:10px;color:#888;margin-top:2px;}
+table.otbl{width:100%;border-collapse:collapse;font-size:12px;}
+table.otbl th{background:#f5f5f5;padding:7px 10px;text-align:left;border-bottom:1px solid #e0e0e0;font-weight:700;font-size:11px;}
+table.otbl td{padding:7px 10px;border-bottom:1px solid #f5f5f5;}
+table.otbl td.nr{text-align:right;font-weight:600;}
+table.otbl tfoot td{background:#E8F5F0;font-weight:700;border-top:2px solid #1D9E75;}
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;align-items:center;justify-content:center;padding:14px;}
+.mbg.on{display:flex;}
+.mdl{background:#fff;border-radius:12px;padding:18px;width:100%;max-width:420px;max-height:92vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2);}
+.mdl h3{font-size:14px;font-weight:700;margin-bottom:12px;}
+.mrow{display:flex;flex-direction:column;gap:3px;margin-bottom:10px;}
+.mrow label{font-size:11px;color:#666;font-weight:600;}
+.mrow input,.mrow select{width:100%;}
+.mact{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;}
+.eopts{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:10px;}
+.eob{padding:7px 4px;font-size:11px;text-align:center;border-radius:6px;border:1px solid #ddd;cursor:pointer;background:#fff;font-weight:600;}
+.eob:hover{background:#f5f5f5;}
+.eob.sW{border:2px solid #1D9E75;background:#E1F5EE;color:#0F6E56;}
+.eob.sX{border:2px solid #BA7517;background:#FAEEDA;color:#633806;}
+.eob.sF{border:2px solid #185FA5;background:#DBEAFE;color:#0C447C;}
+.eob.sB{border:2px solid #D85A30;background:#FAECE7;color:#993C1D;}
+.eob.sA{border:2px solid #888;background:#F1EFE8;color:#444;}
+.eob.sV{border:2px solid #0891B2;background:#CFFAFE;color:#164E63;}
+.eob.sL{border:2px solid #DB2777;background:#FCE7F3;color:#831843;}
+.eob.sN{border:2px solid #ccc;background:#f5f5f5;color:#888;}
+.pi{display:flex;align-items:center;gap:7px;padding:7px 0;border-bottom:1px solid #f0f0f0;}
+.pi:last-child{border:none;}
+.pf{display:inline-block;padding:2px 7px;border-radius:5px;font-size:10px;font-weight:700;}
+.ef{background:#E1F5EE;color:#0F6E56;}.tf{background:#DBEAFE;color:#0C447C;}.cf{background:#FAEEDA;color:#633806;}.of{background:#f5f5f5;color:#555;}
+.pim{font-weight:700;margin-left:auto;font-size:13px;}
+.color-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.color-opt{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid transparent;}
+.color-opt.sel{border-color:#333;transform:scale(1.2);}
+/* CFG */
+.cfg-field{display:flex;flex-direction:column;gap:3px;margin-bottom:12px;}
+.cfg-field label{font-size:11px;color:#666;font-weight:600;}
+.cfg-field .inp-row{display:flex;gap:6px;}
+.cfg-field input{flex:1;}
+.cfg-hint{font-size:10px;color:#888;margin-top:3px;line-height:1.5;}
+.status-box{padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:12px;font-weight:600;background:#f5f5f5;color:#888;border:1px solid #e0e0e0;}
+.status-box.ok{background:#E1F5EE;color:#0F6E56;border-color:#9FE1CB;}
+.status-box.err{background:#FFEEEE;color:#A32D2D;border-color:#F5C0C0;}
+.status-box.loading{background:#EFF6FF;color:#1D4ED8;border-color:#93C5FD;}
+.step{display:flex;gap:10px;margin-bottom:8px;font-size:12px;color:#444;line-height:1.7;}
+.step-n{background:#E1F5EE;color:#0F6E56;font-weight:700;padding:2px 8px;border-radius:4px;font-size:11px;flex-shrink:0;height:fit-content;margin-top:2px;}
+/* BLOCKER */
+.blocker{position:fixed;inset:0;background:#f4f6f8;z-index:500;display:flex;align-items:center;justify-content:center;padding:16px;}
+.blocker-box{background:#fff;border-radius:14px;padding:28px 24px;width:100%;max-width:480px;box-shadow:0 8px 40px rgba(0,0,0,.12);}
+.blocker-box h2{font-size:18px;font-weight:700;margin-bottom:6px;color:#1a1a1a;}
+.blocker-box p{font-size:12px;color:#666;margin-bottom:20px;line-height:1.6;}
+.spinner{position:fixed;inset:0;background:rgba(255,255,255,.75);z-index:999;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;}
+.spinner.on{display:flex;}
+.spin{width:36px;height:36px;border:3px solid #ddd;border-top-color:#1D9E75;border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.toast{position:fixed;bottom:16px;right:16px;background:#222;color:#fff;padding:9px 16px;border-radius:8px;font-size:12px;z-index:1000;display:none;}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<!-- PANTALLA DE CREDENCIALES (bloquea app hasta conectar) -->
+<div class="blocker" id="blocker">
+  <div class="blocker-box">
+    <h2>&#128274; Conectar base de datos</h2>
+    <p>Introduce las credenciales de tu proyecto Firebase para acceder a tus datos. Sin ellas la app no guarda nada. Cada usuario tiene su propia base de datos privada.</p>
+
+    <div id="blocker-status" class="status-box" style="display:none;"></div>
+
+    <div class="cfg-field">
+      <label>API Key</label>
+      <div class="inp-row">
+        <input id="b-apikey" type="password" placeholder="AIzaSy...">
+        <button class="btn" onclick="toggleVis('b-apikey',this)" style="flex-shrink:0;">Ver</button>
+      </div>
+    </div>
+    <div class="cfg-field">
+      <label>Project ID</label>
+      <input id="b-projectid" placeholder="mi-proyecto-12345">
+      <div class="cfg-hint">Firebase Console → Configuracion del proyecto → ID del proyecto</div>
+    </div>
+    <div class="cfg-field">
+      <label>App ID</label>
+      <div class="inp-row">
+        <input id="b-appid" type="password" placeholder="1:123456789:web:abc...">
+        <button class="btn" onclick="toggleVis('b-appid',this)" style="flex-shrink:0;">Ver</button>
+      </div>
+      <div class="cfg-hint">Firebase Console → Configuracion del proyecto → Tus apps → ID de la app</div>
+    </div>
+
+    <button class="btn g" onclick="conectarFirebase()" style="width:100%;padding:10px;font-size:13px;margin-top:4px;">Conectar y entrar</button>
+
+    <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:#444;cursor:pointer;">
+      <input type="checkbox" id="b-remember" checked style="width:15px;height:15px;accent-color:#1D9E75;">
+      Recordar credenciales en este dispositivo
+    </label>
+
+    <div style="margin-top:12px;padding:10px 14px;background:#EFF6FF;border:1px solid #93C5FD;border-radius:8px;font-size:11px;color:#1D4ED8;line-height:1.6;">
+      <strong>Privacidad:</strong> Si marcas "Recordar", las credenciales se guardan <strong>solo en este navegador</strong> (localStorage). Nunca se incluyen en el codigo ni se comparten al enviar el enlace de la app. En otro dispositivo tendras que introducirlas de nuevo.
+    </div>
+
+    <div style="display:flex;align-items:center;gap:10px;margin:18px 0 10px;">
+      <div style="flex:1;height:1px;background:#e0e0e0;"></div>
+      <span style="font-size:11px;color:#aaa;white-space:nowrap;">o bien</span>
+      <div style="flex:1;height:1px;background:#e0e0e0;"></div>
+    </div>
+    <button class="btn" onclick="entrarModoLocal()" style="width:100%;padding:10px;font-size:13px;background:#FFF8E1;color:#7A5000;border-color:#FFC107;">
+      &#128190; Modo prueba — sin Firebase
+    </button>
+    <div style="margin-top:6px;font-size:11px;color:#888;line-height:1.5;text-align:center;">
+      Los datos se guardan solo en <strong>este navegador</strong>. Ideal para probar la app sin configurar nada.
+    </div>
+  </div>
+</div>
+
+<div class="spinner" id="spinner"><div class="spin"></div><span style="font-size:13px;color:#555;">Sincronizando...</span></div>
+<div class="toast" id="toast"></div>
+
+<div class="nav">
+  <div><div class="nav-title">GARTIZ — Control de Trabajadores</div><div class="nav-sub">Construccion y Arquitectura</div></div>
+  <div class="nav-right">
+    <span style="font-size:11px;opacity:.8;" id="sync-status">&#9679; Sin conectar</span>
+    <button class="sync-btn" onclick="syncNow()">&#8635; Sincronizar</button>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="pg('cal',this)">Calendario</button>
+  <button class="tab" onclick="pg('nom',this)">Nominas</button>
+  <button class="tab" onclick="pg('obra-res',this)">Por Obras</button>
+  <button class="tab" onclick="pg('wrk',this)">Trabajadores</button>
+  <button class="tab" onclick="pg('obr',this)">Obras</button>
+  <button class="tab" onclick="pg('res',this)">Resumen</button>
+  <button class="tab" onclick="pg('cfg',this)" style="margin-left:auto;">&#9881; Config</button>
+</div>
+
+<!-- CALENDARIO -->
+<div id="pg-cal" class="pg on">
+  <div class="cal-nav">
+    <button class="btn" onclick="cm(-1)">&#8592;</button>
+    <div class="mth" id="mth-lbl"></div>
+    <button class="btn" onclick="cm(1)">&#8594;</button>
+    <button class="btn era" id="erase-btn" onclick="toggleErase()">Borrar</button>
+    <button class="btn" id="multisel-btn" onclick="toggleMultiSel()" style="background:#3B82F6;color:#fff;border-color:#3B82F6;">Seleccion multiple</button>
+  </div>
+  <div class="erase-bar" id="erase-bar">MODO BORRAR — Toca un dia para borrarlo.</div>
+  <div class="multisel-bar" id="multisel-bar">
+    <span id="multisel-count" style="font-size:12px;font-weight:700;color:#1D4ED8;">0 dias sel.</span>
+    <button class="ms-btn W" onclick="applyMultiSel('W')">Trabaja</button>
+    <button class="ms-btn X" onclick="applyMultiSel('X')">+Extra</button>
+    <button class="ms-btn F" onclick="applyMultiSel('F')">Festivo</button>
+    <button class="ms-btn B" onclick="applyMultiSel('B')">Baja</button>
+    <button class="ms-btn A" onclick="applyMultiSel('A')">Ausencia</button>
+    <button class="ms-btn V" onclick="applyMultiSel('V')">Vacaciones</button>
+    <button class="ms-btn L" onclick="applyMultiSel('L')">Baja Laboral</button>
+    <button class="ms-btn" onclick="applyMultiSel('N')">Borrar</button>
+    <select id="ms-obra" style="font-size:11px;padding:3px 6px;border-color:#93C5FD;"></select>
+    <button class="ms-btn" style="background:#185FA5;color:#fff;border-color:#185FA5;" onclick="applyMultiSelObra()">Asignar obra</button>
+    <button class="ms-btn cancel" onclick="cancelMultiSel()">Cancelar</button>
+  </div>
+  <div class="ley">
+    <div class="ley-item"><div class="ley-dot" style="background:#1D9E75;"></div>Trabaja</div>
+    <div class="ley-item"><div class="ley-dot" style="background:#FAEEDA;border-color:#BA7517;"></div>Extra</div>
+    <div class="ley-item"><div class="ley-dot" style="background:#DBEAFE;border-color:#185FA5;"></div>Festivo</div>
+    <div class="ley-item"><div class="ley-dot" style="background:#FAECE7;border-color:#D85A30;"></div>Baja</div>
+    <div class="ley-item"><div class="ley-dot" style="background:#F1EFE8;border-color:#888;"></div>Ausencia</div>
+    <div class="ley-item"><div class="ley-dot" style="background:#CFFAFE;border-color:#0891B2;"></div>Vacaciones</div>
+    <div class="ley-item"><div class="ley-dot" style="background:#FCE7F3;border-color:#DB2777;"></div>Baja Laboral</div>
+  </div>
+  <div class="cal-wrap" id="cal-wrap"><table class="cal" id="cal-tbl"></table></div>
+  <div style="margin-top:8px;font-size:11px;color:#888;">Clic dia = editar · Clic cobros = pagos</div>
+</div>
+
+<!-- NOMINAS -->
+<div id="pg-nom" class="pg">
+  <div class="cal-nav">
+    <button class="btn" onclick="cm(-1)">&#8592;</button>
+    <div class="mth" id="nom-mth"></div>
+    <button class="btn" onclick="cm(1)">&#8594;</button>
+  </div>
+  <div id="nom-lista"></div>
+  <div id="ss-card" style="display:none;margin-top:18px;background:linear-gradient(135deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%);border-radius:14px;padding:20px 24px;color:#fff;box-shadow:0 4px 20px rgba(0,0,0,0.25);">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+      <div style="background:#e94560;border-radius:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-size:18px;">🏛️</div>
+      <div>
+        <div style="font-size:14px;font-weight:700;letter-spacing:0.5px;">Seguridad Social</div>
+        <div style="font-size:11px;color:#aaa;" id="ss-subtitle"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;">
+      <div style="flex:1;min-width:180px;">
+        <label style="font-size:11px;color:#aaa;display:block;margin-bottom:6px;">Importe SS a pagar (pago mes siguiente)</label>
+        <input type="number" min="0" step="0.01" placeholder="0.00" id="ss-inp"
+          style="width:100%;box-sizing:border-box;background:rgba(255,255,255,0.1);border:1.5px solid rgba(255,255,255,0.2);border-radius:8px;padding:10px 14px;color:#fff;font-size:16px;font-weight:700;outline:none;"
+          oninput="prevSS()" />
+      </div>
+      <button class="btn g" onclick="saveSS()" style="padding:10px 22px;font-size:13px;font-weight:700;border-radius:8px;white-space:nowrap;">Guardar</button>
+    </div>
+    <div id="ss-preview" style="display:none;margin-top:14px;background:rgba(233,69,96,0.15);border:1px solid rgba(233,69,96,0.4);border-radius:8px;padding:10px 14px;">
+      <div style="font-size:11px;color:#e9a0aa;margin-bottom:4px;">📅 Se pagará a finales de</div>
+      <div style="font-size:15px;font-weight:700;" id="ss-preview-txt"></div>
+    </div>
+    <div id="ss-saved" style="display:none;margin-top:14px;background:rgba(15,110,86,0.2);border:1px solid rgba(15,110,86,0.5);border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:11px;color:#7fe0c2;margin-bottom:2px;">✅ SS guardada para este mes</div>
+        <div style="font-size:16px;font-weight:700;" id="ss-saved-val"></div>
+      </div>
+      <div style="font-size:11px;color:#aaa;" id="ss-saved-when"></div>
+    </div>
+  </div>
+  <div id="nom-empty" style="text-align:center;padding:2rem;color:#888;display:none;">Sin trabajadores.</div>
+</div>
+
+<!-- POR OBRAS -->
+<div id="pg-obra-res" class="pg">
+  <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
+    <button class="btn b" onclick="expCSVObras()">Descargar Excel obras</button>
+  </div>
+  <div id="obras-res"></div>
+</div>
+
+<!-- TRABAJADORES -->
+<div id="pg-wrk" class="pg">
+  <div class="card">
+    <div style="font-size:13px;font-weight:700;margin-bottom:10px;">Anadir trabajador</div>
+    <div class="form-row">
+      <div class="fg" style="flex:2;"><label>Nombre</label><input id="wn" placeholder="Nombre completo"></div>
+      <div class="fg"><label>Euro/dia</label><input id="ws" type="number" placeholder="80" min="0"></div>
+      <div class="fg"><label>Extra/dia</label><input id="we" type="number" placeholder="20" min="0"></div>
+      <div class="fg"><label>Cargo</label><input id="wc" placeholder="Oficial..."></div>
+      <button class="btn g" onclick="addW()">+ Anadir</button>
+    </div>
+  </div>
+  <div id="wlist"></div>
+  <div id="wempty" style="text-align:center;padding:2rem;color:#888;">Sin trabajadores.</div>
+</div>
+
+<!-- OBRAS -->
+<div id="pg-obr" class="pg">
+  <div class="card">
+    <div style="font-size:13px;font-weight:700;margin-bottom:10px;">Anadir obra / lugar</div>
+    <div class="form-row">
+      <div class="fg" style="flex:2;"><label>Nombre</label><input id="on2" placeholder="Ej: Cine, Oficina, Algeciras..."></div>
+      <button class="btn g" onclick="addO()">+ Anadir</button>
+    </div>
+  </div>
+  <div id="olist"></div>
+  <div id="oempty" style="text-align:center;padding:2rem;color:#888;">Sin obras.</div>
+</div>
+
+<!-- RESUMEN -->
+<div id="pg-res" class="pg">
+  <div class="cal-nav">
+    <button class="btn" onclick="cm(-1)">&#8592;</button>
+    <div class="mth" id="res-mth"></div>
+    <button class="btn" onclick="cm(1)">&#8594;</button>
+    <button class="btn b" onclick="expCSV()">Descargar Excel</button>
+  </div>
+  <div class="scards" id="scards"></div>
+  <div style="overflow-x:auto;border-radius:8px;border:1px solid #e0e0e0;">
+    <table class="rt"><thead id="rt-head"></thead><tbody id="rt-body"></tbody></table>
+  </div>
+</div>
+
+<!-- CONFIGURACION -->
+<div id="pg-cfg" class="pg">
+  <div class="card" style="max-width:580px;">
+    <div style="font-size:15px;font-weight:700;margin-bottom:4px;">Credenciales Firebase activas</div>
+    <div style="font-size:12px;color:#888;margin-bottom:12px;line-height:1.6;">
+      Las credenciales solo existen en memoria. Al recargar la pagina tendras que volver a introducirlas en la pantalla de inicio.
+    </div>
+    <div id="cfg-status" class="status-box">&#9679; Sin conexion</div>
+    <button class="btn r" onclick="desconectar()" style="width:100%;">Cerrar sesion y desconectar</button>
+    <button class="btn" id="btn-salir-local" onclick="salirModoLocal()" style="width:100%;margin-top:8px;display:none;background:#FFF8E1;color:#7A5000;border-color:#FFC107;">&#128190; Salir del modo prueba</button>
+  </div>
+
+  <div class="card" style="max-width:580px;margin-top:0;">
+    <div style="font-size:15px;font-weight:700;margin-bottom:4px;">&#128196; Copia de seguridad JSON</div>
+    <div style="font-size:12px;color:#888;margin-bottom:14px;line-height:1.6;">
+      Descarga todos tus datos en un archivo <code>.json</code> o restauralos desde una copia anterior. Compatible tanto con Firebase como con el modo prueba.
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn g" onclick="exportJSON()" style="flex:1;min-width:140px;">&#11123; Descargar JSON</button>
+      <label class="btn b" style="flex:1;min-width:140px;text-align:center;cursor:pointer;">
+        &#11121; Importar JSON
+        <input type="file" accept=".json" onchange="importJSON(event)" style="display:none;">
+      </label>
+    </div>
+    <div style="margin-top:10px;padding:10px 14px;background:#FFF8E1;border:1px solid #FFC107;border-radius:8px;font-size:11px;color:#7A5000;line-height:1.6;">
+      <strong>Atencion:</strong> Al importar un JSON se <strong>sobreescriben todos los datos actuales</strong>. Descarga primero una copia si quieres conservar lo que tienes.
+    </div>
+  </div>
+
+  <div class="card" style="max-width:580px;margin-top:0;">
+    <div style="font-size:13px;font-weight:700;margin-bottom:12px;">Como crear tu proyecto Firebase (gratis)</div>
+    <div class="step"><span class="step-n">1</span><span>Ve a <strong>console.firebase.google.com</strong> e inicia sesion con tu cuenta Google.</span></div>
+    <div class="step"><span class="step-n">2</span><span>Crea un <strong>nuevo proyecto</strong> (elige el nombre que quieras).</span></div>
+    <div class="step"><span class="step-n">3</span><span>En el panel del proyecto, haz clic en el icono <strong>Web (&lt;/&gt;)</strong> para registrar una app web.</span></div>
+    <div class="step"><span class="step-n">4</span><span>Firebase te mostrara un bloque <code>firebaseConfig</code> con la <strong>apiKey</strong>, <strong>projectId</strong> y <strong>appId</strong>. Copia esos tres valores.</span></div>
+    <div class="step"><span class="step-n">5</span><span>Ve a <strong>Firestore Database</strong> en el menu lateral y crea la base de datos en modo <strong>produccion</strong> o <strong>prueba</strong>.</span></div>
+    <div class="step"><span class="step-n">6</span><span>Vuelve a GARTIZ, recarga la pagina e introduce tus credenciales.</span></div>
+    <div style="margin-top:10px;padding:10px 14px;background:#EFF6FF;border:1px solid #93C5FD;border-radius:8px;font-size:11px;color:#1D4ED8;line-height:1.6;">
+      El plan gratuito de Firebase (Spark) es suficiente para el uso normal de esta app.
+    </div>
+  </div>
+</div>
+
+<!-- MODALES -->
+<div class="mbg" id="m-dia" onclick="if(event.target===this)mclose('m-dia')">
+  <div class="mdl">
+    <h3 id="m-dia-ttl">Jornada</h3>
+    <div style="font-size:11px;color:#888;margin-bottom:5px;font-weight:600;">Estado</div>
+    <div class="eopts">
+      <div class="eob" id="eN" onclick="setE('N')">No trabaja</div>
+      <div class="eob" id="eW" onclick="setE('W')">Trabaja</div>
+      <div class="eob" id="eX" onclick="setE('X')">Trabaja+Extra</div>
+      <div class="eob" id="eF" onclick="setE('F')">Festivo</div>
+      <div class="eob" id="eB" onclick="setE('B')">Baja</div>
+      <div class="eob" id="eA" onclick="setE('A')">Ausencia</div>
+      <div class="eob" id="eV" onclick="setE('V')">Vacaciones</div>
+      <div class="eob" id="eL" onclick="setE('L')">Baja Laboral</div>
+    </div>
+    <div class="mrow"><label>Obra / Lugar</label><select id="d-obra" onchange="obraCh()"></select></div>
+    <div class="mrow" id="d-cust-row" style="display:none;"><label>Lugar personalizado</label><input id="d-cust" placeholder="Escribe..."></div>
+    <div class="mrow" id="d-extra-row" style="display:none;"><label>Extra euros (vacio=por defecto)</label><input id="d-extra" type="number" min="0"></div>
+    <div class="mrow"><label>Nota</label><input id="d-nota" placeholder="Observacion..."></div>
+    <div class="mact"><button class="btn" onclick="mclose('m-dia')">Cancelar</button><button class="btn g" onclick="saveDia()">Guardar</button></div>
+  </div>
+</div>
+
+<div class="mbg" id="m-wrk" onclick="if(event.target===this)mclose('m-wrk')">
+  <div class="mdl">
+    <h3>Editar trabajador</h3>
+    <div class="mrow"><label>Nombre</label><input id="ew-name"></div>
+    <div class="mrow"><label>Sueldo/dia (euros)</label><input id="ew-s" type="number" min="0"></div>
+    <div class="mrow"><label>Extra/dia (euros)</label><input id="ew-ex" type="number" min="0"></div>
+    <div class="mrow"><label>Cargo</label><input id="ew-c"></div>
+    <div class="mact"><button class="btn" onclick="mclose('m-wrk')">Cancelar</button><button class="btn g" onclick="saveW()">Guardar</button></div>
+  </div>
+</div>
+
+<div class="mbg" id="m-obra" onclick="if(event.target===this)mclose('m-obra')">
+  <div class="mdl">
+    <h3>Editar obra</h3>
+    <div class="mrow"><label>Nombre</label><input id="eo-name"></div>
+    <div class="mrow"><label>Color</label><div class="color-grid" id="color-grid"></div></div>
+    <div class="mact"><button class="btn" onclick="mclose('m-obra')">Cancelar</button><button class="btn g" onclick="saveObra()">Guardar</button></div>
+  </div>
+</div>
+
+<div class="mbg" id="m-pag" onclick="if(event.target===this)mclose('m-pag')">
+  <div class="mdl" style="max-width:460px;">
+    <h3 id="m-pag-ttl">Pagos</h3>
+    <div class="arr-info" id="arr-info" style="background:#FFF8E1;border:1px solid #FFC107;border-radius:6px;padding:8px 12px;margin-bottom:10px;font-size:12px;color:#6D4C00;display:none;"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;">
+      <div class="scard"><div class="slbl">Bruto mes</div><div class="sval green" id="p-bruto" style="font-size:14px;"></div></div>
+      <div class="scard"><div class="slbl">Cobrado</div><div class="sval" id="p-cob" style="font-size:14px;"></div></div>
+      <div class="scard"><div class="slbl">Saldo</div><div class="sval" id="p-pdte" style="font-size:14px;"></div></div>
+    </div>
+    <div class="card" style="margin-bottom:10px;">
+      <div style="font-size:12px;font-weight:700;margin-bottom:8px;">Registrar cobro</div>
+      <div class="form-row" style="margin-bottom:7px;">
+        <div class="fg"><label>Fecha</label><input type="date" id="p-fecha"></div>
+        <div class="fg"><label>Importe euros</label><input type="number" id="p-imp" min="0" placeholder="0"></div>
+      </div>
+      <div class="form-row" style="margin-bottom:9px;">
+        <div class="fg"><label>Forma</label>
+          <select id="p-forma">
+            <option value="efectivo">Efectivo</option>
+            <option value="transferencia">Transferencia</option>
+            <option value="cheque">Cheque</option>
+            <option value="otro">Otro</option>
+          </select>
+        </div>
+        <div class="fg"><label>Nota</label><input id="p-nota" placeholder="Anticipo..."></div>
+      </div>
+      <button class="btn g" onclick="addPago()" style="width:100%;">+ Registrar pago</button>
+    </div>
+    <div style="font-size:12px;font-weight:700;margin-bottom:5px;">Historial — <span id="p-mes"></span></div>
+    <div id="p-lista" style="max-height:200px;overflow-y:auto;"></div>
+    <div class="mact"><button class="btn" onclick="mclose('m-pag')">Cerrar</button></div>
+  </div>
+</div>
+
+<script>
+var MN=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+var DN=['Do','Lu','Ma','Mi','Ju','Vi','Sa'];
+var PAL=['#1D9E75','#185FA5','#D85A30','#BA7517','#7F77DD','#D4537E','#5F5E5A','#639922','#E24B4A','#0C6E8A','#8B4513','#2E8B57'];
+
+// Estado global — sin credenciales hardcodeadas
+var S={workers:[],obras:[],y:new Date().getFullYear(),m:new Date().getMonth(),days:{},pagos:{},nominas:{},ss:{}};
+var DC=null,DE='N',PC=null,WC=null,EOI=null,EOC=null;
+var eraseMode=false,multiSelMode=false,multiSel=[];
+var db=null,fbApp=null,unsubscribe=null,syncTimer=null;
+var DOC_ID='gartiz_main';
+var localMode=false;
+var LOCAL_DATA_KEY='gartiz_local_data';
+
+// ── FIREBASE ─────────────────────────────────────────────────
+var CRED_KEY = 'gartiz_cred';
+
+function loadSavedCreds() {
+  try {
+    var raw = localStorage.getItem(CRED_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw);
+  } catch(e) { return null; }
+}
+
+function saveCreds(apiKey, projectId, appId) {
+  try { localStorage.setItem(CRED_KEY, JSON.stringify({apiKey:apiKey, projectId:projectId, appId:appId})); } catch(e) {}
+}
+
+function clearSavedCreds() {
+  localStorage.removeItem(CRED_KEY);
+}
+
+// ── MODO LOCAL (prueba sin Firebase) ────────────────────────
+function entrarModoLocal() {
+  localMode=true;
+  try {
+    var raw=localStorage.getItem(LOCAL_DATA_KEY);
+    if(raw){
+      var d=JSON.parse(raw);
+      if(d.workers&&d.workers.length) S.workers=d.workers;
+      if(d.obras&&d.obras.length) S.obras=d.obras;
+      if(d.days) S.days=d.days;
+      if(d.pagos) S.pagos=d.pagos;
+      if(d.nominas) S.nominas=d.nominas;
+    }
+  } catch(e){}
+  document.getElementById('blocker').style.display='none';
+  setSS('Modo prueba (local)','local');
+  renW(); renO(); renCal(); renNom();
+  updCfgStatus();
+  toast('Modo prueba activo — datos guardados en este navegador');
+}
+
+function saveLocal() {
+  try {
+    localStorage.setItem(LOCAL_DATA_KEY,JSON.stringify({
+      workers:S.workers,obras:S.obras,days:S.days,pagos:S.pagos,nominas:S.nominas
+    }));
+    setSS('Guardado (local)','local');
+  } catch(e){
+    setSS('Error al guardar','err');
+    toast('Error local: '+e.message);
+  }
+}
+
+function salirModoLocal() {
+  if(!confirm('Salir del modo prueba?\n\nLos datos guardados en este navegador se conservan. Podras volver a entrar en modo prueba y los encontraras.')) return;
+  localMode=false;
+  S={workers:[],obras:[],y:new Date().getFullYear(),m:new Date().getMonth(),days:{},pagos:{},nominas:{},ss:{}};
+  setSS('Sin conectar','gray');
+  document.getElementById('blocker').style.display='flex';
+  renW(); renO(); renCal(); renNom();
+  updCfgStatus();
+}
+
+function conectarFirebase() {
+  var apiKey    = document.getElementById('b-apikey').value.trim();
+  var projectId = document.getElementById('b-projectid').value.trim();
+  var appId     = document.getElementById('b-appid').value.trim();
+  var remember  = document.getElementById('b-remember').checked;
+  var sb = document.getElementById('blocker-status');
+
+  if (!apiKey || !projectId || !appId) {
+    sb.style.display='block'; sb.className='status-box err';
+    sb.textContent='Rellena los tres campos.'; return;
+  }
+  sb.style.display='block'; sb.className='status-box loading';
+  sb.textContent='Conectando...';
+
+  iniciarConexion(apiKey, projectId, appId, function(ok, err) {
+    if (ok) {
+      if (remember) saveCreds(apiKey, projectId, appId);
+      else clearSavedCreds();
+      sb.className='status-box ok'; sb.textContent='Conexion correcta. Cargando datos...';
+      setTimeout(function(){
+        document.getElementById('blocker').style.display='none';
+        startRealtimeSync();
+      }, 500);
+    } else {
+      sb.className='status-box err';
+      sb.textContent='Error: '+err+'. Revisa las credenciales o las reglas de Firestore.';
+    }
+  });
+}
+
+function iniciarConexion(apiKey, projectId, appId, cb) {
+  try {
+    if (fbApp) { try { fbApp.delete(); } catch(e){} }
+    var cfg = { apiKey:apiKey, authDomain:projectId+'.firebaseapp.com', projectId:projectId, storageBucket:projectId+'.appspot.com', appId:appId };
+    fbApp = firebase.initializeApp(cfg, 'gartiz_'+Date.now());
+    db = firebase.firestore(fbApp);
+    db.collection('datos').doc(DOC_ID).get()
+      .then(function(){ cb(true); })
+      .catch(function(e){ cb(false, e.message); });
+  } catch(e) { cb(false, e.message); }
+}
+
+function startRealtimeSync() {
+  setSS('Conectando...','gray');
+  if (unsubscribe) unsubscribe();
+  unsubscribe = db.collection('datos').doc(DOC_ID).onSnapshot(function(doc) {
+    if (doc.exists) {
+      var d=doc.data();
+      if (d.workers&&d.workers.length) S.workers=d.workers;
+      if (d.obras&&d.obras.length) S.obras=d.obras;
+      if (d.days) S.days=d.days;
+      if (d.pagos) S.pagos=d.pagos;
+      if (d.nominas) S.nominas=d.nominas;
+      renW(); renO(); renCal(); renNom();
+      setSS('Sincronizado','ok');
+    } else {
+      saveFirebase();
+    }
+  }, function(err) {
+    setSS('Error conexion','err');
+    toast('Error Firebase: '+err.message);
+  });
+  updCfgStatus();
+}
+
+function saveFirebase() {
+  if (!db) { toast('Sin conexion a Firebase'); return; }
+  setSS('Guardando...','gray');
+  db.collection('datos').doc(DOC_ID).set({
+    workers:S.workers, obras:S.obras, days:S.days, pagos:S.pagos, nominas:S.nominas
+  }).then(function(){ setSS('Guardado','ok'); })
+  .catch(function(err){ setSS('Error al guardar','err'); toast('Error: '+err.message); });
+}
+
+function schedSave() {
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(localMode?saveLocal:saveFirebase,1500);
+}
+
+function syncNow() { if(localMode) saveLocal(); else saveFirebase(); }
+
+function desconectar() {
+  if (!confirm('Cerrar sesion? Se borraran las credenciales guardadas en este dispositivo.')) return;
+  if (unsubscribe) unsubscribe();
+  if (fbApp) { try { fbApp.delete(); } catch(e){} }
+  db=null; fbApp=null;
+  clearSavedCreds();
+  S={workers:[],obras:[],y:new Date().getFullYear(),m:new Date().getMonth(),days:{},pagos:{},nominas:{},ss:{}};
+  setSS('Sin conectar','gray');
+  document.getElementById('blocker').style.display='flex';
+  document.getElementById('b-apikey').value='';
+  document.getElementById('b-projectid').value='';
+  document.getElementById('b-appid').value='';
+  document.getElementById('blocker-status').style.display='none';
+  renW(); renO(); renCal(); renNom();
+}
+
+function updCfgStatus() {
+  var el=document.getElementById('cfg-status'); if(!el) return;
+  var btnLocal=document.getElementById('btn-salir-local');
+  var btnDescon=document.querySelector('[onclick="desconectar()"]');
+  if(localMode){
+    el.className='status-box loading';
+    el.innerHTML='&#128190; Modo prueba — datos en este navegador (localStorage)';
+    if(btnLocal) btnLocal.style.display='block';
+    if(btnDescon) btnDescon.style.display='none';
+  } else if(db){
+    el.className='status-box ok';
+    el.innerHTML='&#10003; Conectado a Firebase';
+    if(btnLocal) btnLocal.style.display='none';
+    if(btnDescon) btnDescon.style.display='block';
+  } else {
+    el.className='status-box';
+    el.innerHTML='&#9679; Sin conexion';
+    if(btnLocal) btnLocal.style.display='none';
+    if(btnDescon) btnDescon.style.display='block';
+  }
+}
+
+// ── UI HELPERS ───────────────────────────────────────────────
+function setSS(msg,state) {
+  var el=document.getElementById('sync-status'); if(!el) return;
+  var c={ok:'#A7F3D0',err:'#FCA5A5',gray:'rgba(255,255,255,.6)',local:'#FDE68A'};
+  el.textContent='\u25CF '+msg; el.style.color=c[state]||c.gray;
+}
+function toast(msg) {
+  var t=document.getElementById('toast');
+  t.textContent=msg; t.style.display='block';
+  setTimeout(function(){t.style.display='none';},2500);
+}
+function pg(id,el) {
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('on');});
+  document.querySelectorAll('.pg').forEach(function(p){p.classList.remove('on');});
+  document.getElementById('pg-'+id).classList.add('on');
+  if(el) el.classList.add('on');
+  if(id==='res') renRes();
+  if(id==='obr') renO();
+  if(id==='nom') renNom();
+  if(id==='obra-res') renObraRes();
+  if(id==='cfg') updCfgStatus();
+}
+function mclose(id){document.getElementById(id).classList.remove('on');}
+function toggleVis(id,btn){
+  var i=document.getElementById(id); if(!i) return;
+  if(i.type==='password'){i.type='text';btn.textContent='Ocultar';}
+  else{i.type='password';btn.textContent='Ver';}
+}
+
+// ── HELPERS DE DATOS ─────────────────────────────────────────
+function dim(y,m){return new Date(y,m+1,0).getDate();}
+function dk(wId,y,m,d){return wId+'||'+y+'||'+m+'||'+d;}
+function pk(wId,y,m){return wId+'||'+y+'||'+m;}
+function nk(wId,y,m){return 'n||'+wId+'||'+y+'||'+m;}
+function cm(d){
+  S.m+=d;
+  if(S.m>11){S.m=0;S.y++;}
+  if(S.m<0){S.m=11;S.y--;}
+  renCal(); renNom();
+  var rL=document.getElementById('res-mth'); if(rL) rL.textContent=MN[S.m]+' '+S.y;
+  var pgR=document.getElementById('pg-res'); if(pgR&&pgR.classList.contains('on')) renRes();
+  var pgO=document.getElementById('pg-obra-res'); if(pgO&&pgO.classList.contains('on')) renObraRes();
+}
+function fmt(n){return Math.round(n*100)/100;}
+function fmtE(n){return fmt(n).toLocaleString('es-ES')+' EUR';}
+function getLugar(dd){
+  if(!dd||!dd.e||dd.e==='N') return '';
+  if(dd.oId){var o=S.obras.find(function(x){return x.id===dd.oId;}); return o?o.name:'';}
+  return dd.lugar||'';
+}
+function obrasOrd(){return S.obras.slice().sort(function(a,b){return (b.lastUsed||0)-(a.lastUsed||0);});}
+function ini(n){return n.split(' ').slice(0,2).map(function(p){return p[0]||'';}).join('').toUpperCase();}
+function fLbl(f){return f==='efectivo'?'Efectivo':f==='transferencia'?'Transfer.':f==='cheque'?'Cheque':'Otro';}
+function fCls(f){return f==='efectivo'?'ef':f==='transferencia'?'tf':f==='cheque'?'cf':'of';}
+
+// ── CALCULOS ─────────────────────────────────────────────────
+function calcB(w,y,m){
+  var days=dim(y,m),wd=0,ec=0,fest=0,baja=0,aus=0,vac=0,bl=0;
+  for(var d=1;d<=days;d++){
+    var e=(S.days[dk(w.id,y,m,d)]||{}).e||'N';
+    if(e==='W'||e==='X') wd++;
+    if(e==='X') ec++;
+    if(e==='F') fest++;
+    if(e==='B') baja++;
+    if(e==='A') aus++;
+    if(e==='V') vac++;
+    if(e==='L') bl++;
+  }
+  return{wd:wd,ec:ec,fest:fest,baja:baja,aus:aus,vac:vac,bl:bl,bruto:wd*(w.s||0)+ec*(parseFloat(w.ex)||0)};
+}
+function totCob(wId,y,m){return(S.pagos[pk(wId,y,m)]||[]).reduce(function(s,p){return s+(parseFloat(p.imp)||0);},0);}
+function getNom(wId,y,m){return parseFloat(S.nominas[nk(wId,y,m)])||0;}
+function saldoMes(w,y,m){return calcB(w,y,m).bruto-totCob(w.id,y,m);}
+function arrastre(w,y,m){
+  var py=y,pm=m-1; if(pm<0){pm=11;py--;}
+  var sal=saldoMes(w,py,pm); return sal<0?sal:0;
+}
+function saldoReal(w,y,m){
+  var b=calcB(w,y,m),cob=totCob(w.id,y,m),arr=arrastre(w,y,m);
+  return{bruto:b.bruto,cobrado:cob,arr:arr,saldo:b.bruto+arr-cob,wd:b.wd,ec:b.ec,fest:b.fest,baja:b.baja,aus:b.aus,vac:b.vac,bl:b.bl};
+}
+function cobSemana(wId,y,m,d1,d2){
+  return(S.pagos[pk(wId,y,m)]||[]).reduce(function(t,p){
+    if(!p.fecha) return t;
+    var pts=p.fecha.split('-'),pd=parseInt(pts[2]),pm2=parseInt(pts[1])-1,py2=parseInt(pts[0]);
+    return(py2===y&&pm2===m&&pd>=d1&&pd<=d2)?t+(parseFloat(p.imp)||0):t;
+  },0);
+}
+function buildSems(y,m){
+  var total=dim(y,m),sems=[],d=1;
+  while(d<=total){
+    var d1=d;
+    while(d<=total&&new Date(y,m,d).getDay()!==0) d++;
+    sems.push({d1:d1,d2:Math.min(d,total)});
+    d=Math.min(d,total)+1;
+  }
+  return sems;
+}
+function buildSemMap(y,m){
+  var sems=buildSems(y,m),map={};
+  sems.forEach(function(s,i){for(var d=s.d1;d<=s.d2;d++) map[d]=i;});
+  return{map:map,sems:sems};
+}
+
+// ── MODO BORRAR ───────────────────────────────────────────────
+function toggleErase(){
+  eraseMode=!eraseMode;
+  var btn=document.getElementById('erase-btn');
+  btn.className='btn '+(eraseMode?'era-on':'era');
+  btn.textContent=eraseMode?'Salir borrar':'Borrar';
+  document.getElementById('erase-bar').classList.toggle('on',eraseMode);
+  document.getElementById('cal-wrap').classList.toggle('erase-active',eraseMode);
+}
+function dayClick(wId,d){
+  if(multiSelMode){toggleMultiSelDay(wId,d);return;}
+  if(eraseMode){
+    var key=dk(wId,S.y,S.m,d),dd=S.days[key];
+    if(!dd||!dd.e||dd.e==='N'){toast('Dia vacio');return;}
+    delete S.days[key]; schedSave(); renCal(); toast('Dia borrado');
+  } else {
+    openDia(wId,d);
+  }
+}
+
+// ── CALENDARIO ───────────────────────────────────────────────
+function renCal(){
+  var y=S.y,m=S.m,total=dim(y,m),ws=S.workers;
+  document.getElementById('mth-lbl').textContent=MN[m]+' '+y;
+  var sm=buildSemMap(y,m),sems=sm.sems,semMap=sm.map;
+  var cols=[];
+  for(var d=1;d<=total;d++){
+    cols.push({t:'d',d:d});
+    if(semMap[d]!==semMap[d+1]||d===total) cols.push({t:'s',idx:semMap[d],s:sems[semMap[d]]});
+  }
+  var th='<tr><th class="sl">Trabajador</th>';
+  cols.forEach(function(c){
+    if(c.t==='d'){
+      var dw=new Date(y,m,c.d).getDay();
+      th+='<th style="'+(dw===0?'color:#D85A30':dw===6?'color:#185FA5':'')+'">'+(c.d)+'<br><span style="font-size:8px;font-weight:400;">'+DN[dw]+'</span></th>';
+    } else {
+      th+='<th class="sth">Sem '+(c.idx+1)+'<br><span style="font-size:9px;">'+c.s.d1+'-'+c.s.d2+'</span></th>';
+    }
+  });
+  th+='<th>Dias</th><th>Bruto</th><th style="color:#185FA5;">Nom.Tr.</th><th style="color:#D85A30;">Ef.Nec.</th><th style="color:#D85A30;border-left:2px solid #ddd;">Pte.Total</th><th>Cobros</th></tr>';
+
+  var tb='';
+  var colD=new Array(total+2).fill(0),fT=0,fC=0;
+  if(!ws.length){
+    tb='<tr><td colspan="'+(cols.length+7)+'" style="text-align:center;padding:2rem;color:#888;">Aniade trabajadores en la pestana Trabajadores</td></tr>';
+  } else {
+    ws.forEach(function(w){
+      var wd=0,ec=0,sr=saldoReal(w,y,m);
+      fT+=sr.bruto; fC+=sr.cobrado;
+      var semStats=sems.map(function(s){
+        var swd=0,sec=0;
+        for(var d=s.d1;d<=s.d2;d++){var e=(S.days[dk(w.id,y,m,d)]||{}).e||'N';if(e==='W'||e==='X')swd++;if(e==='X')sec++;}
+        var sb2=swd*(w.s||0)+sec*(parseFloat(w.ex)||0),sc=cobSemana(w.id,y,m,s.d1,s.d2);
+        return{wd:swd,ec:sec,bruto:sb2,cob:sc,pdte:sb2-sc};
+      });
+      var arrBadge='';
+      if(sr.arr<0){var py2=y,pm2=m-1;if(pm2<0){pm2=11;py2--;}arrBadge='<div class="arr-badge">Arrastre '+MN[pm2]+': '+sr.arr.toLocaleString('es-ES')+' EUR</div>';}
+      var r='<tr><td class="nc"><div style="font-size:11px;font-weight:700;">'+w.name+'</div>'+
+        '<div style="font-size:9px;color:#888;">'+(w.c||'')+'</div>'+
+        '<div style="font-size:9px;color:#0F6E56;">'+(w.s||0)+'EUR/d'+(w.ex?' +'+w.ex+'EUR':'')+'</div>'+
+        arrBadge+'</td>';
+      cols.forEach(function(c){
+        if(c.t==='d'){
+          var dv=c.d,dw=new Date(y,m,dv).getDay();
+          var dd=S.days[dk(w.id,y,m,dv)],e=dd&&dd.e?dd.e:'N';
+          if(e==='W'||e==='X'){wd++;colD[dv]++;}
+          if(e==='X') ec++;
+          var lbl=e==='X'?'&#9733;':e==='F'?'F':e==='B'?'B':e==='A'?'A':e==='V'?'V':e==='L'?'BL':'';
+          var cls='db';
+          if(e==='W')cls+=' W';else if(e==='X')cls+=' X';else if(e==='F')cls+=' F';else if(e==='B')cls+=' B';else if(e==='A')cls+=' A';else if(e==='V')cls+=' V';else if(e==='L')cls+=' L';else if(dw===0)cls+=' DOM';
+          var lugar=dd?getLugar(dd):'';
+          var lColor='';
+          if(dd&&dd.oId){var ob=S.obras.find(function(x){return x.id===dd.oId;});if(ob)lColor=ob.color||'';}
+          if(isSelected(dk(w.id,y,m,dv))){cls='db SEL';lbl=String(dv);}
+          r+='<td><div class="dc"><button class="'+cls+'" onclick="dayClick(\''+w.id+'\','+dv+')">'+lbl+'</button>'+
+            (lugar?'<div class="dl" style="'+(lColor?'color:'+lColor+';font-weight:700;':'')+'" title="'+lugar+'">'+lugar.substr(0,4)+'</div>':'')+
+            '</div></td>';
+        } else {
+          var ss=semStats[c.idx];
+          var ph=ss.pdte>0?'<span class="sv3">Pdte: '+ss.pdte.toLocaleString('es-ES')+'EUR</span>':ss.pdte<0?'<span class="sv4">'+ss.pdte.toLocaleString('es-ES')+'EUR</span>':'<span class="sv5">Al dia</span>';
+          r+='<td class="sc"><span class="sv">'+ss.wd+'d'+(ss.ec?' +'+ss.ec:'')+' - '+ss.bruto.toLocaleString('es-ES')+'EUR</span>'+
+            '<span class="sv2">Cob: '+ss.cob.toLocaleString('es-ES')+'EUR</span>'+ph+'</td>';
+        }
+      });
+      var pArr=S.pagos[pk(w.id,y,m)]||[];
+      var cbCls=pArr.length===0?'none':sr.saldo>0?'warn':sr.saldo<0?'neg':'ok';
+      var nom=getNom(w.id,y,m),pTr=0,pEf=0;
+      pArr.forEach(function(p){var i=parseFloat(p.imp)||0;if(p.f==='transferencia')pTr+=i;else if(p.f==='efectivo')pEf+=i;});
+      var efNec=nom>0?Math.max(0,sr.bruto-nom):0;
+      var ptTr=nom>0?Math.max(0,nom-pTr):0;
+      var ptEf=nom>0?Math.max(0,efNec-pEf):Math.max(0,sr.bruto-pTr-pEf);
+      var ptTotal=ptTr+ptEf;
+      var cPos='color:#0F6E56;font-weight:700;',cNeg='color:#D85A30;font-weight:700;';
+      var brutoHtml=sr.bruto.toLocaleString('es-ES')+'EUR';
+      if(sr.arr<0){var py3=y,pm3=m-1;if(pm3<0){pm3=11;py3--;}brutoHtml+='<br><span style="font-size:9px;color:#BA7517;">'+sr.arr.toLocaleString('es-ES')+'EUR ('+MN[pm3].substring(0,3)+')</span>';}
+      r+='<td class="tc">'+wd+'d'+(ec?' +'+ec:'')+'</td>';
+      r+='<td class="tc" style="white-space:nowrap;">'+brutoHtml+'</td>';
+      r+='<td style="white-space:nowrap;font-size:10px;color:#185FA5;font-weight:700;">'+(nom>0?nom.toLocaleString('es-ES')+'EUR':'—')+'</td>';
+      r+='<td style="white-space:nowrap;font-size:10px;color:#D85A30;font-weight:700;">'+(nom>0?efNec.toLocaleString('es-ES')+'EUR':'—')+'</td>';
+      r+='<td style="white-space:nowrap;font-size:11px;border-left:2px solid #ddd;'+(ptTotal>0?cNeg:cPos)+'">'+ptTotal.toLocaleString('es-ES')+'EUR</td>';
+      r+='<td><span class="cb '+cbCls+'" onclick="openPag(\''+w.id+'\')">'+( pArr.length===0?'+ Cobro':pArr.length+'p')+'</span></td>';
+      r+='</tr>';
+      tb+=r;
+    });
+    var fr='<tr class="frow"><td class="nc" style="font-size:10px;">Total dia</td>';
+    cols.forEach(function(c){
+      if(c.t==='d'){
+        fr+='<td style="font-size:10px;color:'+(colD[c.d]>0?'#0F6E56':'#ccc')+';">'+(colD[c.d]||'')+'</td>';
+      } else {
+        var stot=0;
+        ws.forEach(function(w){for(var d=c.s.d1;d<=c.s.d2;d++){var e=(S.days[dk(w.id,y,m,d)]||{}).e||'N';if(e==='W'||e==='X')stot+=w.s||0;if(e==='X')stot+=parseFloat(w.ex)||0;}});
+        fr+='<td class="sc" style="font-weight:700;color:#0F6E56;">'+stot.toLocaleString('es-ES')+'EUR</td>';
+      }
+    });
+    var tNom=0,tEfNec=0,tPtTotal=0;
+    ws.forEach(function(w){
+      var sr2=saldoReal(w,y,m),pArr2=S.pagos[pk(w.id,y,m)]||[],nom2=getNom(w.id,y,m);
+      var pTr2=pArr2.filter(function(p){return p.f==='transferencia';}).reduce(function(s,p){return s+(parseFloat(p.imp)||0);},0);
+      var pEf2=pArr2.filter(function(p){return p.f==='efectivo';}).reduce(function(s,p){return s+(parseFloat(p.imp)||0);},0);
+      var efNec2=nom2>0?Math.max(0,sr2.bruto-nom2):0;
+      var ptTr2=nom2>0?Math.max(0,nom2-pTr2):0;
+      var ptEf2=nom2>0?Math.max(0,efNec2-pEf2):Math.max(0,sr2.bruto-pEf2-pTr2);
+      tNom+=nom2; tEfNec+=efNec2; tPtTotal+=(ptTr2+ptEf2);
+    });
+    fr+='<td></td><td style="color:#0F6E56;font-weight:700;font-size:10px;">'+fT.toLocaleString('es-ES')+'EUR</td>';
+    fr+='<td style="color:#185FA5;font-weight:700;font-size:10px;">'+tNom.toLocaleString('es-ES')+'EUR</td>';
+    fr+='<td style="color:#D85A30;font-weight:700;font-size:10px;">'+tEfNec.toLocaleString('es-ES')+'EUR</td>';
+    fr+='<td style="color:'+(tPtTotal>0?'#D85A30':'#0F6E56')+';font-weight:700;font-size:11px;border-left:2px solid #ddd;">'+tPtTotal.toLocaleString('es-ES')+'EUR</td>';
+    fr+='<td></td></tr>';
+    tb+=fr;
+  }
+  document.getElementById('cal-tbl').innerHTML='<thead>'+th+'</thead><tbody>'+tb+'</tbody>';
+}
+
+// ── MODAL DIA ─────────────────────────────────────────────────
+function buildOS(selId,custom){
+  var sel=document.getElementById('d-obra');
+  sel.innerHTML='<option value="">Sin asignar</option>';
+  obrasOrd().forEach(function(o){
+    var op=document.createElement('option'); op.value=o.id; op.textContent=o.name;
+    if(o.id===selId) op.selected=true; sel.appendChild(op);
+  });
+  var oc=document.createElement('option'); oc.value='__c'; oc.textContent='Escribir manualmente...';
+  if(!selId&&custom) oc.selected=true; sel.appendChild(oc);
+  document.getElementById('d-cust-row').style.display=(!selId&&!!custom)||sel.value==='__c'?'block':'none';
+  document.getElementById('d-cust').value=custom||'';
+}
+function obraCh(){document.getElementById('d-cust-row').style.display=document.getElementById('d-obra').value==='__c'?'block':'none';}
+function openDia(wId,d){
+  var y=S.y,m=S.m,w=S.workers.find(function(x){return x.id===wId;}); if(!w) return;
+  var key=dk(wId,y,m,d),dd=S.days[key]||{},dw=new Date(y,m,d).getDay();
+  DC={wId:wId,d:d,key:key}; DE=dd.e||'N';
+  document.getElementById('m-dia-ttl').textContent=w.name+' - '+d+' de '+MN[m]+' ('+DN[dw]+')';
+  buildOS(dd.oId||'',dd.lugar||'');
+  document.getElementById('d-extra').value=dd.extra||'';
+  document.getElementById('d-nota').value=dd.nota||'';
+  updE(); document.getElementById('m-dia').classList.add('on');
+}
+function setE(e){DE=e;updE();}
+function updE(){
+  ['N','W','X','F','B','A','V','L'].forEach(function(e){var el=document.getElementById('e'+e);if(el)el.className='eob'+(DE===e?' s'+e:'');});
+  document.getElementById('d-extra-row').style.display=DE==='X'?'block':'none';
+}
+function saveDia(){
+  if(!DC) return;
+  var sel=document.getElementById('d-obra').value,oId='',lugar='';
+  if(sel&&sel!=='__c'){oId=sel;var o=S.obras.find(function(x){return x.id===oId;});if(o)o.lastUsed=Date.now();}
+  else if(sel==='__c') lugar=document.getElementById('d-cust').value.trim();
+  S.days[DC.key]={e:DE,oId:oId,lugar:lugar,extra:document.getElementById('d-extra').value,nota:document.getElementById('d-nota').value.trim()};
+  schedSave(); renCal(); mclose('m-dia');
+}
+
+// ── PAGOS ─────────────────────────────────────────────────────
+function openPag(wId){
+  var y=S.y,m=S.m,w=S.workers.find(function(x){return x.id===wId;}); if(!w) return;
+  PC={wId:wId,y:y,m:m,w:w};
+  document.getElementById('m-pag-ttl').textContent='Pagos - '+w.name;
+  document.getElementById('p-mes').textContent=MN[m]+' '+y;
+  document.getElementById('p-fecha').value=new Date().toISOString().split('T')[0];
+  document.getElementById('p-imp').value='';
+  document.getElementById('p-nota').value='';
+  document.getElementById('p-forma').value='efectivo';
+  refPag(); document.getElementById('m-pag').classList.add('on');
+}
+function refPag(){
+  if(!PC) return;
+  var wId=PC.wId,y=PC.y,m=PC.m,w=PC.w,sr=saldoReal(w,y,m);
+  var arrEl=document.getElementById('arr-info');
+  if(sr.arr<0){var py2=y,pm2=m-1;if(pm2<0){pm2=11;py2--;}arrEl.style.display='block';arrEl.textContent='Arrastre de '+MN[pm2]+' '+py2+': '+sr.arr.toLocaleString('es-ES')+' EUR.';}
+  else arrEl.style.display='none';
+  document.getElementById('p-bruto').textContent=sr.bruto.toLocaleString('es-ES')+' EUR';
+  document.getElementById('p-cob').textContent=sr.cobrado.toLocaleString('es-ES')+' EUR';
+  var pdteEl=document.getElementById('p-pdte');
+  var pdte=sr.bruto-sr.cobrado;
+  pdteEl.textContent=pdte.toLocaleString('es-ES')+' EUR';
+  pdteEl.style.color=pdte>0?'#185FA5':pdte<0?'#E24B4A':'#0F6E56';
+  var pags=S.pagos[pk(wId,y,m)]||[],lista=document.getElementById('p-lista');
+  if(!pags.length){lista.innerHTML='<div style="text-align:center;padding:1rem;color:#888;font-size:12px;">Sin pagos este mes.</div>';return;}
+  var html='';
+  for(var i=pags.length-1;i>=0;i--){
+    var p=pags[i];
+    html+='<div class="pi"><div style="flex:1;"><div style="display:flex;align-items:center;gap:5px;"><span class="pf '+fCls(p.f)+'">'+fLbl(p.f)+'</span><span style="font-size:10px;color:#888;">'+(p.fecha||'')+'</span></div>'+(p.nota?'<div style="font-size:10px;color:#888;font-style:italic;margin-top:2px;">'+p.nota+'</div>':'')+'</div><div class="pim">'+parseFloat(p.imp).toLocaleString('es-ES')+' EUR</div><button class="btn r sm" onclick="delP('+i+')">X</button></div>';
+  }
+  lista.innerHTML=html;
+}
+function addPago(){
+  if(!PC) return;
+  var imp=parseFloat(document.getElementById('p-imp').value);
+  if(!imp||imp<=0){document.getElementById('p-imp').focus();return;}
+  var k=pk(PC.wId,PC.y,PC.m); if(!S.pagos[k]) S.pagos[k]=[];
+  S.pagos[k].push({imp:imp,fecha:document.getElementById('p-fecha').value,f:document.getElementById('p-forma').value,nota:document.getElementById('p-nota').value.trim()});
+  document.getElementById('p-imp').value=''; document.getElementById('p-nota').value='';
+  schedSave(); refPag(); renCal(); toast('Pago registrado');
+}
+function delP(i){
+  if(!PC) return;
+  var k=pk(PC.wId,PC.y,PC.m); if(!S.pagos[k]||i<0||i>=S.pagos[k].length) return;
+  S.pagos[k].splice(i,1); schedSave(); refPag(); renCal(); toast('Pago eliminado');
+}
+
+// ── NOMINAS ───────────────────────────────────────────────────
+function renNom(){
+  var y=S.y,m=S.m;
+  document.getElementById('nom-mth').textContent=MN[m]+' '+y;
+  var ws=S.workers,lista=document.getElementById('nom-lista'),empty=document.getElementById('nom-empty');
+  if(!ws.length){lista.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  var html='';
+  ws.forEach(function(w){
+    var b=calcB(w,y,m),bruto=b.bruto,wd=b.wd,nomina=getNom(w.id,y,m),cobrado=totCob(w.id,y,m);
+    var pags=S.pagos[pk(w.id,y,m)]||[];
+    var pagoTr=pags.filter(function(p){return p.f==='transferencia';}).reduce(function(s,p){return s+(parseFloat(p.imp)||0);},0);
+    var pagoEf=pags.filter(function(p){return p.f==='efectivo';}).reduce(function(s,p){return s+(parseFloat(p.imp)||0);},0);
+    var restoEf=nomina>0?Math.max(0,bruto-nomina):0,saldo=bruto-cobrado;
+    var ptdTr=nomina>0?Math.max(0,Math.min(nomina,bruto)-pagoTr):0;
+    var ptdEf=nomina>0?Math.max(0,restoEf-pagoEf):Math.max(0,bruto-pagoTr-pagoEf);
+    var estadoCls,estadoTxt;
+    var trBase=Math.min(nomina,bruto);
+    if(nomina===0){estadoCls='pdte';estadoTxt='Sin nomina';}
+    else if(pagoTr>=trBase&&pagoEf>=restoEf){estadoCls='ok';estadoTxt='Pagado';}
+    else if(pagoTr>=trBase){estadoCls='parcial';estadoTxt='Transfer. OK - Ef. pdte.';}
+    else{estadoCls='pdte';estadoTxt='Pendiente';}
+    html+='<div class="nom-card"><div class="nom-head"><div class="ava">'+ini(w.name)+'</div><div style="flex:1;"><div style="font-size:13px;font-weight:700;">'+w.name+'</div><div style="font-size:11px;color:#888;">'+(w.c||'')+' - '+wd+' dias trabajados</div></div><span class="nom-estado '+estadoCls+'">'+estadoTxt+'</span></div><div class="nom-body"><div class="nom-grid"><div class="nom-item"><div class="nom-lbl">Total devengado</div><div class="nom-val green">'+bruto.toLocaleString('es-ES')+' EUR</div></div><div class="nom-item"><div class="nom-lbl">Nomina (transf.)</div><div class="nom-val blue">'+(nomina>0?nomina.toLocaleString('es-ES')+' EUR':'Sin datos')+'</div></div><div class="nom-item"><div class="nom-lbl">Resto efectivo</div><div class="nom-val ora">'+(nomina>0?restoEf.toLocaleString('es-ES')+' EUR':'Sin datos')+'</div></div><div class="nom-item"><div class="nom-lbl">Saldo pendiente</div><div class="nom-val '+(saldo>0?'ora':saldo<0?'red':'green')+'">'+saldo.toLocaleString('es-ES')+' EUR</div></div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;"><label style="font-size:12px;font-weight:600;white-space:nowrap;">Nomina neta '+MN[m]+' (EUR):</label><input type="number" min="0" step="0.01" placeholder="0.00" value="'+(nomina||'')+'" id="ni-'+w.id+'" style="width:130px;"><button class="btn g" onclick="saveNom(\''+w.id+'\')">Guardar</button></div>'+(nomina>0?'<div class="nom-desglose"><div style="font-size:11px;font-weight:700;color:#0F6E56;margin-bottom:6px;">Desglose de pago</div><div class="nom-row"><span>Total devengado ('+wd+' dias x '+(w.s||0)+' EUR)</span><span style="font-weight:700;">'+bruto.toLocaleString('es-ES')+' EUR</span></div><div class="nom-row" style="border-top:1px solid #9FE1CB;margin-top:4px;padding-top:8px;color:#185FA5;"><span><strong>Nomina por transferencia</strong></span><span style="font-weight:700;color:#185FA5;">'+nomina.toLocaleString('es-ES')+' EUR</span></div><div class="nom-row" style="color:#888;font-size:11px;"><span>Ya pagado por transferencia</span><span>'+pagoTr.toLocaleString('es-ES')+' EUR</span></div><div class="nom-row" style="color:'+(ptdTr>0?'#D85A30':'#0F6E56')+';font-weight:700;"><span>Pendiente por transferencia</span><span>'+ptdTr.toLocaleString('es-ES')+' EUR</span></div><div class="nom-row" style="border-top:1px solid #9FE1CB;margin-top:4px;padding-top:8px;color:#D85A30;"><span><strong>Diferencia a pagar en efectivo</strong></span><span style="font-weight:700;color:#D85A30;">'+restoEf.toLocaleString('es-ES')+' EUR</span></div><div class="nom-row" style="color:#888;font-size:11px;"><span>Ya pagado en efectivo</span><span>'+pagoEf.toLocaleString('es-ES')+' EUR</span></div><div class="nom-row" style="color:'+(ptdEf>0?'#D85A30':'#0F6E56')+';font-weight:700;"><span>Pendiente en efectivo</span><span>'+ptdEf.toLocaleString('es-ES')+' EUR</span></div><div class="nom-row" style="border-top:2px solid #1D9E75;margin-top:6px;padding-top:8px;font-size:13px;"><span><strong>TOTAL PENDIENTE</strong></span><span style="font-weight:700;color:'+(saldo>0?'#D85A30':saldo<0?'#E24B4A':'#0F6E56')+';">'+saldo.toLocaleString('es-ES')+' EUR</span></div></div>':'')+'</div></div>';
+  });
+  // Recuadro totales al final
+  var totalPdteTr=0,totalPdteEf=0;
+  ws.forEach(function(w){
+    var b2=calcB(w,y,m),bruto2=b2.bruto,nomina2=getNom(w.id,y,m);
+    var pags2=S.pagos[pk(w.id,y,m)]||[];
+    var pTr2=pags2.filter(function(p){return p.f==='transferencia';}).reduce(function(s,p){return s+(parseFloat(p.imp)||0);},0);
+    var pEf2=pags2.filter(function(p){return p.f==='efectivo';}).reduce(function(s,p){return s+(parseFloat(p.imp)||0);},0);
+    var trBase2=Math.min(nomina2,bruto2);
+    var efBase2=Math.max(0,bruto2-trBase2);
+    totalPdteTr+=Math.max(0,trBase2-pTr2);
+    totalPdteEf+=Math.max(0,efBase2-pEf2);
+  });
+  var totalPdte=totalPdteTr+totalPdteEf;
+  html+='<div style="margin-top:18px;background:#1a2a3a;border-radius:12px;padding:16px 20px;color:#fff;">'
+    +'<div style="font-size:13px;font-weight:700;margin-bottom:12px;letter-spacing:0.5px;color:#aed6f1;">RESUMEN PENDIENTE DEL MES</div>'
+    +'<div style="display:flex;gap:12px;flex-wrap:wrap;">'
+    +'<div style="flex:1;min-width:140px;background:#185FA5;border-radius:8px;padding:12px 16px;">'
+    +'<div style="font-size:11px;color:#aed6f1;margin-bottom:4px;">Pendiente transferencia</div>'
+    +'<div style="font-size:18px;font-weight:700;">'+totalPdteTr.toLocaleString('es-ES')+' EUR</div>'
+    +'</div>'
+    +'<div style="flex:1;min-width:140px;background:#7D4E00;border-radius:8px;padding:12px 16px;">'
+    +'<div style="font-size:11px;color:#f0d9b5;margin-bottom:4px;">Pendiente efectivo</div>'
+    +'<div style="font-size:18px;font-weight:700;">'+totalPdteEf.toLocaleString('es-ES')+' EUR</div>'
+    +'</div>'
+    +'<div style="flex:1;min-width:140px;background:'+(totalPdte>0?'#922B21':'#0F6E56')+';border-radius:8px;padding:12px 16px;">'
+    +'<div style="font-size:11px;color:#fadbd8;margin-bottom:4px;">TOTAL PENDIENTE</div>'
+    +'<div style="font-size:20px;font-weight:700;">'+totalPdte.toLocaleString('es-ES')+' EUR</div>'
+    +'</div>'
+    +'</div>'
+    +'</div>';
+  lista.innerHTML=html;
+  renSSCard(y,m);
+}
+function skSS(y,m){return y+'|'+m+'|ss';}
+function prevSS(){
+  var v=parseFloat(document.getElementById('ss-inp').value)||0;
+  var pr=document.getElementById('ss-preview');
+  var pm=S.m+1>11?0:S.m+1, py=S.m+1>11?S.y+1:S.y;
+  if(v>0){
+    document.getElementById('ss-preview-txt').textContent=MN[pm]+' '+py+' — '+v.toLocaleString('es-ES')+' EUR';
+    pr.style.display='block';
+  } else { pr.style.display='none'; }
+}
+function saveSS(){
+  var v=parseFloat(document.getElementById('ss-inp').value)||0;
+  if(!v){document.getElementById('ss-inp').focus();return;}
+  if(!S.ss) S.ss={};
+  S.ss[skSS(S.y,S.m)]=v;
+  schedSave(); renNom(); toast('SS guardada correctamente');
+}
+function renSSCard(y,m){
+  var card=document.getElementById('ss-card');
+  if(!card) return;
+  card.style.display='block';
+  var pm=m+1>11?0:m+1, py=m+1>11?y+1:y;
+  document.getElementById('ss-subtitle').textContent='Nóminas de '+MN[m]+' '+y+' · Pago a finales de '+MN[pm]+' '+py;
+  var val=S.ss&&S.ss[skSS(y,m)]?S.ss[skSS(y,m)]:0;
+  document.getElementById('ss-inp').value=val||'';
+  var savedDiv=document.getElementById('ss-saved');
+  var previewDiv=document.getElementById('ss-preview');
+  previewDiv.style.display='none';
+  if(val>0){
+    savedDiv.style.display='flex';
+    document.getElementById('ss-saved-val').textContent=val.toLocaleString('es-ES')+' EUR';
+    document.getElementById('ss-saved-when').textContent='Pago: finales '+MN[pm]+' '+py;
+  } else {
+    savedDiv.style.display='none';
+  }
+}
+function saveNom(wId){
+  var inp=document.getElementById('ni-'+wId); if(!inp) return;
+  S.nominas[nk(wId,S.y,S.m)]=parseFloat(inp.value)||0;
+  schedSave(); renNom(); toast('Nomina guardada');
+}
+
+// ── POR OBRAS ─────────────────────────────────────────────────
+function getObraStats(){
+  var meses={};
+  Object.keys(S.days).forEach(function(k){var p=k.split('||');if(p.length===4)meses[p[1]+'|'+p[2]]=true;});
+  Object.keys(S.pagos).forEach(function(k){var p=k.split('||');if(p.length===3)meses[p[1]+'|'+p[2]]=true;});
+  var todasObras=S.obras.slice(); todasObras.push({id:'__sin__',name:'Sin obra asignada',color:'#aaa'});
+  var stats={};
+  todasObras.forEach(function(o){stats[o.id]={dias:{},coste:{},cobrado:{},totalDias:0,totalCoste:0,totalCobrado:0};});
+  Object.keys(S.days).forEach(function(k){
+    var parts=k.split('||'); if(parts.length!==4) return;
+    var wId=parts[0],y=parseInt(parts[1]),m=parseInt(parts[2]),dd=S.days[k];
+    if(!dd||!dd.e||(dd.e!=='W'&&dd.e!=='X')) return;
+    var w=S.workers.find(function(x){return x.id===wId;}); if(!w) return;
+    var oId=dd.oId||'__sin__'; if(!stats[oId]) return;
+    var costeDia=dd.e==='X'?(w.s||0)+(parseFloat(w.ex)||0):(w.s||0);
+    if(!stats[oId].dias[wId]) stats[oId].dias[wId]=0;
+    if(!stats[oId].coste[wId]) stats[oId].coste[wId]=0;
+    stats[oId].dias[wId]+=1; stats[oId].coste[wId]+=costeDia;
+    stats[oId].totalDias+=1; stats[oId].totalCoste+=costeDia;
+  });
+  Object.keys(meses).forEach(function(ym){
+    var parts=ym.split('|'),y=parseInt(parts[0]),m=parseInt(parts[1]);
+    S.workers.forEach(function(w){
+      var pags=S.pagos[pk(w.id,y,m)]||[],totalCobMes=pags.reduce(function(s,p){return s+(parseFloat(p.imp)||0);},0);
+      if(!totalCobMes) return;
+      var diasPorObra={},totalDiasMes=0,td2=dim(y,m);
+      for(var d=1;d<=td2;d++){
+        var dd2=S.days[dk(w.id,y,m,d)];
+        if(!dd2||!dd2.e||(dd2.e!=='W'&&dd2.e!=='X')) continue;
+        var oId2=dd2.oId||'__sin__'; diasPorObra[oId2]=(diasPorObra[oId2]||0)+1; totalDiasMes++;
+      }
+      if(!totalDiasMes) return;
+      Object.keys(diasPorObra).forEach(function(oId3){
+        if(!stats[oId3]) return;
+        var prop=diasPorObra[oId3]/totalDiasMes,cobradoObra=totalCobMes*prop;
+        if(!stats[oId3].cobrado[w.id]) stats[oId3].cobrado[w.id]=0;
+        stats[oId3].cobrado[w.id]+=cobradoObra; stats[oId3].totalCobrado+=cobradoObra;
+      });
+    });
+  });
+  return{stats:stats,obras:todasObras};
+}
+function renObraRes(){
+  var container=document.getElementById('obras-res'),result=getObraStats(),stats=result.stats,obras=result.obras,html='';
+  obras.forEach(function(obra){
+    var st=stats[obra.id]; if(!st||st.totalDias===0) return;
+    var pendiente=st.totalCoste-st.totalCobrado,wIds=Object.keys(st.dias);
+    html+='<div class="obra-blq"><div class="obra-blq-head"><div class="obra-dot" style="background:'+(obra.color||'#1D9E75')+'"></div><div class="obra-blq-name">'+obra.name+'</div><div style="text-align:right;"><div style="font-size:14px;font-weight:700;color:#0F6E56;">'+st.totalCoste.toLocaleString('es-ES')+' EUR</div><div style="font-size:10px;color:#888;">'+st.totalDias+' dias</div></div></div><div class="obra-stats"><div class="obra-stat"><div class="obra-stat-val green">'+st.totalDias+'</div><div class="obra-stat-lbl">Dias</div></div><div class="obra-stat"><div class="obra-stat-val green">'+st.totalCoste.toLocaleString('es-ES')+' EUR</div><div class="obra-stat-lbl">Coste</div></div><div class="obra-stat"><div class="obra-stat-val blue">'+Math.round(st.totalCobrado).toLocaleString('es-ES')+' EUR</div><div class="obra-stat-lbl">Pagado</div></div><div class="obra-stat"><div class="obra-stat-val '+(pendiente>0?'ora':pendiente<0?'red':'green')+'">'+Math.round(pendiente).toLocaleString('es-ES')+' EUR</div><div class="obra-stat-lbl">Pendiente</div></div></div><table class="otbl"><thead><tr><th>Trabajador</th><th>Cargo</th><th style="text-align:right;">Dias</th><th style="text-align:right;">Coste</th><th style="text-align:right;">Pagado</th><th style="text-align:right;">Pendiente</th></tr></thead><tbody>';
+    wIds.forEach(function(wId){
+      var w=S.workers.find(function(x){return x.id===wId;}); if(!w) return;
+      var dias=st.dias[wId]||0,coste=st.coste[wId]||0,cobrado=st.cobrado[wId]||0,pdte=coste-cobrado;
+      html+='<tr><td><strong>'+w.name+'</strong></td><td><span class="bge bg-gr">'+(w.c||'—')+'</span></td><td class="nr">'+dias+'</td><td class="nr">'+coste.toLocaleString('es-ES')+' EUR</td><td class="nr" style="color:#185FA5;">'+Math.round(cobrado).toLocaleString('es-ES')+' EUR</td><td class="nr" style="color:'+(pdte>0?'#D85A30':'#0F6E56')+';">'+Math.round(pdte).toLocaleString('es-ES')+' EUR</td></tr>';
+    });
+    html+='</tbody><tfoot><tr><td colspan="2"><strong>TOTAL</strong></td><td class="nr">'+st.totalDias+'</td><td class="nr">'+st.totalCoste.toLocaleString('es-ES')+' EUR</td><td class="nr" style="color:#185FA5;">'+Math.round(st.totalCobrado).toLocaleString('es-ES')+' EUR</td><td class="nr" style="color:'+(pendiente>0?'#D85A30':'#0F6E56')+';">'+Math.round(pendiente).toLocaleString('es-ES')+' EUR</td></tr></tfoot></table></div>';
+  });
+  if(!html) html='<div style="text-align:center;padding:3rem;color:#888;">Sin dias asignados a obras aun.</div>';
+  container.innerHTML=html;
+}
+function expCSVObras(){
+  var result=getObraStats(),stats=result.stats,obras=result.obras;
+  var esc=function(v){return'"'+String(v).replace(/"/g,'""')+'"';};
+  var csv='GARTIZ - Resumen por Obras\nObra,Trabajador,Cargo,Dias,Coste,Pagado,Pendiente\n';
+  obras.forEach(function(obra){
+    var st=stats[obra.id]; if(!st||st.totalDias===0) return;
+    Object.keys(st.dias).forEach(function(wId){
+      var w=S.workers.find(function(x){return x.id===wId;}); if(!w) return;
+      var coste=st.coste[wId]||0,cobrado=st.cobrado[wId]||0;
+      csv+=esc(obra.name)+','+esc(w.name)+','+esc(w.c||'')+','+(st.dias[wId]||0)+','+coste.toFixed(2)+','+cobrado.toFixed(2)+','+(coste-cobrado).toFixed(2)+'\n';
+    });
+    csv+=esc(obra.name)+',TOTAL,,'+st.totalDias+','+st.totalCoste.toFixed(2)+','+st.totalCobrado.toFixed(2)+','+(st.totalCoste-st.totalCobrado).toFixed(2)+'\n\n';
+  });
+  var blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='GARTIZ_obras.csv'; a.click();
+}
+
+// ── OBRAS ─────────────────────────────────────────────────────
+function addO(){
+  var n=document.getElementById('on2').value.trim(); if(!n) return;
+  S.obras.push({id:'o'+Date.now(),name:n,color:PAL[S.obras.length%PAL.length],lastUsed:0});
+  document.getElementById('on2').value=''; schedSave(); renO(); toast('Obra anadida');
+}
+function delO(id){
+  if(!confirm('Eliminar esta obra?')) return;
+  S.obras=S.obras.filter(function(o){return o.id!==id;});
+  Object.keys(S.days).forEach(function(k){if(S.days[k]&&S.days[k].oId===id)delete S.days[k].oId;});
+  schedSave(); renO(); renCal();
+}
+function openEditObra(id){
+  var o=S.obras.find(function(x){return x.id===id;}); if(!o) return;
+  EOI=id; EOC=o.color||PAL[0];
+  document.getElementById('eo-name').value=o.name;
+  document.getElementById('color-grid').innerHTML=PAL.map(function(c){
+    return '<div class="color-opt'+(EOC===c?' sel':'')+'" style="background:'+c+';" onclick="selColor(\''+c+'\')"></div>';
+  }).join('');
+  document.getElementById('m-obra').classList.add('on');
+}
+function selColor(c){EOC=c;document.querySelectorAll('.color-opt').forEach(function(el){el.classList.toggle('sel',el.style.background===c||el.style.backgroundColor===c);});}
+function saveObra(){
+  var o=S.obras.find(function(x){return x.id===EOI;}); if(!o) return;
+  var n=document.getElementById('eo-name').value.trim(); if(n) o.name=n; o.color=EOC;
+  schedSave(); renO(); renCal(); mclose('m-obra'); toast('Obra actualizada');
+}
+function renO(){
+  var l=document.getElementById('olist'),e=document.getElementById('oempty');
+  if(!S.obras.length){l.innerHTML='';e.style.display='block';return;}
+  e.style.display='none';
+  l.innerHTML=S.obras.slice().sort(function(a,b){return(b.lastUsed||0)-(a.lastUsed||0);}).map(function(o){
+    return '<div class="obra-item"><div style="width:14px;height:14px;border-radius:50%;background:'+o.color+';flex-shrink:0;border:2px solid rgba(0,0,0,.1);"></div><span style="flex:1;font-size:13px;font-weight:600;">'+o.name+'</span><button class="btn sm" onclick="openEditObra(\''+o.id+'\')">Editar</button><button class="btn r sm" onclick="delO(\''+o.id+'\')">Eliminar</button></div>';
+  }).join('');
+}
+
+// ── TRABAJADORES ──────────────────────────────────────────────
+function addW(){
+  var n=document.getElementById('wn').value.trim(); if(!n) return;
+  S.workers.push({id:'w'+Date.now(),name:n,s:parseFloat(document.getElementById('ws').value)||0,ex:parseFloat(document.getElementById('we').value)||0,c:document.getElementById('wc').value.trim()});
+  ['wn','ws','we','wc'].forEach(function(id){document.getElementById(id).value='';});
+  schedSave(); renW(); renCal(); toast('Trabajador anadido');
+}
+function delW(id){
+  if(!confirm('Eliminar trabajador?')) return;
+  S.workers=S.workers.filter(function(w){return w.id!==id;});
+  schedSave(); renW(); renCal();
+}
+function openEditW(id){
+  var w=S.workers.find(function(x){return x.id===id;}); if(!w) return;
+  WC=id;
+  document.getElementById('ew-name').value=w.name;
+  document.getElementById('ew-s').value=w.s;
+  document.getElementById('ew-ex').value=w.ex||0;
+  document.getElementById('ew-c').value=w.c||'';
+  document.getElementById('m-wrk').classList.add('on');
+}
+function saveW(){
+  var w=S.workers.find(function(x){return x.id===WC;}); if(!w) return;
+  var n=document.getElementById('ew-name').value.trim(); if(n) w.name=n;
+  w.s=parseFloat(document.getElementById('ew-s').value)||0;
+  w.ex=parseFloat(document.getElementById('ew-ex').value)||0;
+  w.c=document.getElementById('ew-c').value.trim();
+  schedSave(); renW(); renCal(); mclose('m-wrk'); toast('Actualizado');
+}
+function renW(){
+  var l=document.getElementById('wlist'),e=document.getElementById('wempty');
+  if(!S.workers.length){l.innerHTML='';e.style.display='block';return;}
+  e.style.display='none';
+  l.innerHTML=S.workers.map(function(w){
+    return '<div class="wcard"><div class="ava">'+ini(w.name)+'</div><div style="flex:1;"><div style="font-size:13px;font-weight:700;">'+w.name+'</div><div style="font-size:11px;color:#888;">'+(w.c||'')+' - '+(w.s||0)+'EUR/dia'+(w.ex?' - Extra '+w.ex+'EUR':'')+'</div></div><div style="display:flex;gap:6px;"><button class="btn sm" onclick="openEditW(\''+w.id+'\')">Editar</button><button class="btn r sm" onclick="delW(\''+w.id+'\')">Eliminar</button></div></div>';
+  }).join('');
+}
+
+// ── RESUMEN ───────────────────────────────────────────────────
+function getRows(){
+  return S.workers.map(function(w){
+    var sr=saldoReal(w,S.y,S.m),nom=getNom(w.id,S.y,S.m),pags=S.pagos[pk(w.id,S.y,S.m)]||[];
+    var ef=0,tr=0;
+    pags.forEach(function(p){var i=parseFloat(p.imp)||0;if(p.f==='efectivo')ef+=i;else if(p.f==='transferencia')tr+=i;});
+    return{w:w,wd:sr.wd,ec:sr.ec,fest:sr.fest,baja:sr.baja,aus:sr.aus,vac:sr.vac,bl:sr.bl,bruto:sr.bruto,cobrado:sr.cobrado,arr:sr.arr,saldo:sr.saldo,nom:nom,ef:ef,tr:tr,pags:pags};
+  });
+}
+function renRes(){
+  var rL=document.getElementById('res-mth'); if(rL) rL.textContent=MN[S.m]+' '+S.y;
+  var rows=getRows(),tD=0,tB=0,tEf=0,tTr=0,tC=0,tS=0,tFest=0,tBaj=0,tAus=0,tNom=0;
+  rows.forEach(function(r){tD+=r.wd;tB+=r.bruto;tEf+=r.ef;tTr+=r.tr;tC+=r.cobrado;tS+=r.saldo;tFest+=r.fest;tBaj+=r.baja;tAus+=r.aus;tNom+=r.nom;});
+  document.getElementById('scards').innerHTML=
+    '<div class="scard"><div class="slbl">Trabajadores</div><div class="sval">'+S.workers.length+'</div></div>'+
+    '<div class="scard"><div class="slbl">Dias trab.</div><div class="sval">'+tD+'</div></div>'+
+    '<div class="scard"><div class="slbl">Bruto total</div><div class="sval green">'+tB.toLocaleString('es-ES')+' EUR</div></div>'+
+    '<div class="scard"><div class="slbl">Nominas transf.</div><div class="sval blue">'+tNom.toLocaleString('es-ES')+' EUR</div></div>'+
+    '<div class="scard"><div class="slbl">Efectivo</div><div class="sval">'+tEf.toLocaleString('es-ES')+' EUR</div></div>'+
+    '<div class="scard"><div class="slbl">Transferencia</div><div class="sval">'+tTr.toLocaleString('es-ES')+' EUR</div></div>'+
+    '<div class="scard"><div class="slbl">Saldo total</div><div class="sval '+(tS>0?'ora':tS<0?'red':'green')+'">'+tS.toLocaleString('es-ES')+' EUR</div></div>';
+  document.getElementById('rt-head').innerHTML='<tr><th>Trabajador</th><th>Cargo</th><th>Dias</th><th>Bruto</th><th>Nomina (transf.)</th><th>Resto efectivo</th><th>Cobrado transf.</th><th>Cobrado efect.</th><th>Saldo</th></tr>';
+  document.getElementById('rt-body').innerHTML=rows.length?rows.map(function(r){
+    var re=r.nom>0?Math.max(0,r.bruto-r.nom):0;
+    var sCls=r.saldo>0?'bg-b':r.saldo<0?'bg-neg':'bg-g';
+    return '<tr><td><strong>'+r.w.name+'</strong></td><td><span class="bge bg-gr">'+(r.w.c||'—')+'</span></td><td>'+r.wd+'</td><td>'+r.bruto.toLocaleString('es-ES')+' EUR</td><td>'+(r.nom>0?'<span class="bge bg-b">'+r.nom.toLocaleString('es-ES')+' EUR</span>':'-')+'</td><td>'+(r.nom>0?'<span class="bge bg-ora">'+re.toLocaleString('es-ES')+' EUR</span>':'-')+'</td><td>'+(r.tr?r.tr.toLocaleString('es-ES')+' EUR':'-')+'</td><td>'+(r.ef?r.ef.toLocaleString('es-ES')+' EUR':'-')+'</td><td><span class="bge '+sCls+'">'+r.saldo.toLocaleString('es-ES')+' EUR</span></td></tr>';
+  }).join(''):'<tr><td colspan="9" style="text-align:center;padding:1.5rem;color:#888;">Sin datos.</td></tr>';
+}
+function expCSV(){
+  var rows=getRows(),y=S.y,m=S.m,sems=buildSems(y,m);
+  var esc=function(v){return'"'+String(v).replace(/"/g,'""')+'"';};
+  var csv='GARTIZ Nominas '+MN[m]+' '+y+'\n\nRESUMEN\nTrabajador,Cargo,Dias,Extras,Festivos,Bajas,Vacaciones,Baja Laboral,Bruto,Nomina transf,Resto efect,Cobrado transf,Cobrado efect,Saldo\n';
+  rows.forEach(function(r){
+    var re=r.nom>0?Math.max(0,r.bruto-r.nom):0;
+    csv+=esc(r.w.name)+','+esc(r.w.c||'')+','+r.wd+','+r.ec+','+r.fest+','+r.baja+','+(r.vac||0)+','+(r.bl||0)+','+r.bruto+','+r.nom+','+re+','+r.tr+','+r.ef+','+r.saldo+'\n';
+  });
+  var blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='GARTIZ_'+MN[m]+'_'+y+'.csv'; a.click();
+}
+
+// ── MULTISEL ──────────────────────────────────────────────────
+function buildMsObraSelect(){
+  var sel=document.getElementById('ms-obra'); if(!sel) return;
+  sel.innerHTML='<option value="">Sin obra</option>';
+  obrasOrd().forEach(function(o){var op=document.createElement('option');op.value=o.id;op.textContent=o.name;sel.appendChild(op);});
+}
+function toggleMultiSel(){
+  if(eraseMode) toggleErase();
+  multiSelMode=!multiSelMode; multiSel=[];
+  var btn=document.getElementById('multisel-btn');
+  if(btn){btn.style.background=multiSelMode?'#1D4ED8':'#3B82F6';btn.textContent=multiSelMode?'Salir seleccion':'Seleccion multiple';}
+  var bar=document.getElementById('multisel-bar'); if(bar) bar.classList.toggle('on',multiSelMode);
+  if(multiSelMode) buildMsObraSelect();
+  updateMsCount(); renCal();
+}
+function cancelMultiSel(){
+  multiSelMode=false; multiSel=[];
+  var btn=document.getElementById('multisel-btn');
+  if(btn){btn.style.background='#3B82F6';btn.textContent='Seleccion multiple';}
+  var bar=document.getElementById('multisel-bar'); if(bar) bar.classList.remove('on');
+  renCal();
+}
+function updateMsCount(){var el=document.getElementById('multisel-count');if(el)el.textContent=multiSel.length+' dia'+(multiSel.length!==1?'s':'')+' sel.';}
+function isSelected(key){for(var i=0;i<multiSel.length;i++){if(multiSel[i].key===key)return true;}return false;}
+function toggleMultiSelDay(wId,d){
+  var key=dk(wId,S.y,S.m,d),found=-1;
+  for(var i=0;i<multiSel.length;i++){if(multiSel[i].key===key){found=i;break;}}
+  if(found>=0)multiSel.splice(found,1); else multiSel.push({key:key,wId:wId,d:d});
+  updateMsCount(); renCal();
+}
+function applyMultiSel(estado){
+  if(!multiSel.length){toast('Selecciona al menos un dia');return;}
+  var obraId=(document.getElementById('ms-obra')||{}).value||'';
+  for(var i=0;i<multiSel.length;i++){
+    var sel=multiSel[i];
+    if(estado==='N'){delete S.days[sel.key];}
+    else{
+      var ex=S.days[sel.key]||{};
+      S.days[sel.key]={e:estado,oId:obraId||ex.oId||'',lugar:obraId?'':(ex.lugar||''),extra:ex.extra||'',nota:ex.nota||''};
+      if(obraId){var ob=S.obras.find(function(x){return x.id===obraId;});if(ob)ob.lastUsed=Date.now();}
+    }
+  }
+  schedSave(); toast(multiSel.length+' dias actualizados'); cancelMultiSel();
+}
+function applyMultiSelObra(){
+  if(!multiSel.length){toast('Selecciona al menos un dia');return;}
+  var obraId=document.getElementById('ms-obra').value;
+  for(var i=0;i<multiSel.length;i++){
+    var sel=multiSel[i],ex=S.days[sel.key]||{e:'W'};
+    if(!ex.e||ex.e==='N') ex.e='W';
+    ex.oId=obraId; ex.lugar=''; S.days[sel.key]=ex;
+    if(obraId){var o=S.obras.find(function(x){return x.id===obraId;});if(o)o.lastUsed=Date.now();}
+  }
+  schedSave(); toast(multiSel.length+' dias asignados'); cancelMultiSel();
+}
+
+// ── BACKUP JSON ───────────────────────────────────────────────
+function exportJSON(){
+  var data={workers:S.workers,obras:S.obras,days:S.days,pagos:S.pagos,nominas:S.nominas};
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var now=new Date();
+  var ts=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='GARTIZ_backup_'+ts+'.json'; a.click();
+  toast('Backup descargado');
+}
+function importJSON(ev){
+  var file=ev.target.files[0]; if(!file) return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    try{
+      var d=JSON.parse(e.target.result);
+      if(!confirm('Importar "'+file.name+'"?\nEsto sobreescribira todos los datos actuales.')) return;
+      if(Array.isArray(d.workers)) S.workers=d.workers;
+      if(Array.isArray(d.obras))   S.obras=d.obras;
+      if(d.days)    S.days=d.days;
+      if(d.pagos)   S.pagos=d.pagos;
+      if(d.nominas) S.nominas=d.nominas;
+      schedSave(); renW(); renO(); renCal(); renNom();
+      toast('Datos importados correctamente');
+    }catch(err){ toast('Error al leer el archivo: '+err.message); }
+  };
+  reader.readAsText(file);
+  ev.target.value='';
+}
+
+// ── INIT ──────────────────────────────────────────────────────
+renCal(); renNom();
+
+// Auto-login si hay credenciales guardadas
+(function() {
+  var creds = loadSavedCreds();
+  if (!creds || !creds.apiKey || !creds.projectId || !creds.appId) return;
+  var sb = document.getElementById('blocker-status');
+  sb.style.display='block'; sb.className='status-box loading';
+  sb.textContent='Conectando automaticamente...';
+  document.getElementById('b-apikey').value = creds.apiKey;
+  document.getElementById('b-projectid').value = creds.projectId;
+  document.getElementById('b-appid').value = creds.appId;
+  iniciarConexion(creds.apiKey, creds.projectId, creds.appId, function(ok, err) {
+    if (ok) {
+      document.getElementById('blocker').style.display='none';
+      startRealtimeSync();
+    } else {
+      sb.className='status-box err';
+      sb.textContent='Error al reconectar: '+err+'. Introduce las credenciales manualmente.';
+      clearSavedCreds();
+    }
+  });
+})();
+</script>
+</body>
+</html>
