@@ -69,6 +69,14 @@ table.cal td.nc .md{padding:4px 0;}
 .fa-g{grid-template-columns:minmax(0,1fr) 44px 40px 72px;gap:4px;}
 th.sl .cobra{display:none!important;}
 }
+.prev{background:#F1F3FC;border:1px solid #C3C9F0;border-radius:10px;padding:14px 16px;margin-bottom:14px;}
+.prev-n{font-size:26px;font-weight:700;color:#1a1a1a;margin:4px 0;}
+.prev-t{font-size:13px;color:#444;line-height:1.45;max-width:75ch;}
+.ob-h{font-size:13px;font-weight:700;padding:14px 16px 8px;}
+.ob-av{font-size:11px;color:#993C1D;font-weight:400;margin-top:2px;}
+.ob-info{padding:10px 16px;font-size:13px;line-height:1.45;background:#FFF7E6;border-bottom:1px solid #F0DDB0;}
+table.otbl th.r{text-align:right;}
+table.otbl td.nr,table.otbl th{white-space:nowrap;}
 .fa-g{display:inline-grid;grid-template-columns:minmax(0,1fr) 62px 62px 84px;gap:6px;width:calc(100% - 22px);align-items:center;}
 .fa-g .nr{text-align:right;}
 .fa-c{padding:9px 4px 9px 22px;border-bottom:1px solid #ddd;font-size:14px;}
@@ -270,7 +278,7 @@ table.otbl tfoot td{background:#E8F5F0;font-weight:700;border-top:2px solid #1D9
 
 <div class="tabs">
   <button class="tab on" onclick="pg('cal',this)">Calendario</button>
-  <button class="tab" onclick="pg('nom',this)">Nominas</button>
+  <button class="tab" onclick="pg('nom',this)">Nóminas</button>
   <button class="tab" onclick="pg('obra-res',this)">Por Obras</button>
   <button class="tab" onclick="pg('wrk',this)">Trabajadores</button>
   <button class="tab" onclick="pg('obr',this)">Obras</button>
@@ -289,9 +297,9 @@ table.otbl tfoot td{background:#E8F5F0;font-weight:700;border-top:2px solid #1D9
     <button class="btn" onclick="verFaltas()">Faltas</button>
     <button class="btn" onclick="verHist()">Historial</button>
     <button class="btn era" id="erase-btn" onclick="toggleErase()">Borrar</button>
-    <button class="btn" id="multisel-btn" onclick="toggleMultiSel()" style="background:#3B82F6;color:#fff;border-color:#3B82F6;">Seleccion multiple</button>
+    <button class="btn" id="multisel-btn" onclick="toggleMultiSel()" style="background:#3B82F6;color:#fff;border-color:#3B82F6;">Selección múltiple</button>
   </div>
-  <div class="erase-bar" id="erase-bar">MODO BORRAR — Toca un dia para borrarlo.</div>
+  <div class="erase-bar" id="erase-bar">MODO BORRAR — Toca un día para borrarlo.</div>
   <div class="multisel-bar" id="multisel-bar">
     <span id="multisel-count" style="font-size:12px;font-weight:700;color:#1D4ED8;">0 dias sel.</span>
     <button class="ms-btn W" onclick="applyMultiSel('W')">Trabaja</button>
@@ -369,7 +377,9 @@ table.otbl tfoot td{background:#E8F5F0;font-weight:700;border-top:2px solid #1D9
 <!-- POR OBRAS -->
 <div id="pg-obra-res" class="pg">
   <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
-    <button class="btn b" onclick="expCSVObras()">Descargar Excel obras</button>
+    <select id="of-ver" aria-label="Que obras ver" onchange="renObraRes()"><option value="act">Obras activas</option><option value="arc">Archivadas</option><option value="todas">Todas</option></select>
+    <select id="of-mes" aria-label="Periodo" onchange="renObraRes()"><option value="">Todos los meses</option></select>
+    <button class="btn b" onclick="expCSVObras()" style="margin-left:auto;">Descargar Excel obras</button>
   </div>
   <div id="obras-res"></div>
 </div>
@@ -377,13 +387,13 @@ table.otbl tfoot td{background:#E8F5F0;font-weight:700;border-top:2px solid #1D9
 <!-- TRABAJADORES -->
 <div id="pg-wrk" class="pg">
   <div class="card">
-    <div style="font-size:13px;font-weight:700;margin-bottom:10px;">Anadir trabajador</div>
+    <div style="font-size:13px;font-weight:700;margin-bottom:10px;">Añadir trabajador</div>
     <div class="form-row">
       <div class="fg" style="flex:2;"><label>Nombre</label><input id="wn" placeholder="Nombre completo"></div>
-      <div class="fg"><label>Euro/dia</label><input id="ws" type="number" placeholder="80" min="0"></div>
-      <div class="fg"><label>Extra/dia</label><input id="we" type="number" placeholder="20" min="0"></div>
+      <div class="fg"><label>Euro/día</label><input id="ws" type="number" placeholder="80" min="0"></div>
+      <div class="fg"><label>Extra/día</label><input id="we" type="number" placeholder="20" min="0"></div>
       <div class="fg"><label>Cargo</label><input id="wc" placeholder="Oficial..."></div>
-      <button class="btn g" onclick="addW()">+ Anadir</button>
+      <button class="btn g" onclick="addW()">+ Añadir</button>
     </div>
   </div>
   <div id="wlist"></div>
@@ -393,10 +403,10 @@ table.otbl tfoot td{background:#E8F5F0;font-weight:700;border-top:2px solid #1D9
 <!-- OBRAS -->
 <div id="pg-obr" class="pg">
   <div class="card">
-    <div style="font-size:13px;font-weight:700;margin-bottom:10px;">Anadir obra / lugar</div>
+    <div style="font-size:13px;font-weight:700;margin-bottom:10px;">Añadir obra / lugar</div>
     <div class="form-row">
       <div class="fg" style="flex:2;"><label>Nombre</label><input id="on2" placeholder="Ej: Cine, Oficina, Algeciras..."></div>
-      <button class="btn g" onclick="addO()">+ Anadir</button>
+      <button class="btn g" onclick="addO()">+ Añadir</button>
     </div>
   </div>
   <div id="olist"></div>
@@ -473,10 +483,10 @@ table.otbl tfoot td{background:#E8F5F0;font-weight:700;border-top:2px solid #1D9
     <h3>Editar trabajador</h3>
     <div class="mrow"><label>Nombre</label><input id="ew-name"></div>
     <div class="mrow"><label>Sueldo/dia (euros)</label><input id="ew-s" type="number" min="0"></div>
-    <div class="mrow"><label>Extra/dia (euros)</label><input id="ew-ex" type="number" min="0"></div>
+    <div class="mrow"><label>Extra/día (euros)</label><input id="ew-ex" type="number" min="0"></div>
     <div class="mrow"><label>Cargo</label><input id="ew-c"></div>
-    <div class="mrow"><label>Como cobra</label><select id="ew-modo"><option value="">Sin definir</option><option value="dia">Por dia (dinero fijo)</option><option value="conv">Por convenio (lo que diga la nomina)</option></select></div>
-    <div class="mrow"><label>DNI / NIE (para reconocer sus nominas)</label><input id="ew-nif" autocapitalize="characters"></div>
+    <div class="mrow"><label>Cómo cobra</label><select id="ew-modo"><option value="">Sin definir</option><option value="dia">Por día (dinero fijo)</option><option value="conv">Por convenio (lo que diga la nómina)</option></select></div>
+    <div class="mrow"><label>DNI / NIE (para reconocer sus nóminas)</label><input id="ew-nif" autocapitalize="characters"></div>
     <div class="mrow"><label>Fecha de baja (vacio si sigue en plantilla)</label><input id="ew-baja" type="date"></div>
     <div class="mact"><button class="btn" onclick="mclose('m-wrk')">Cancelar</button><button class="btn g" onclick="saveW()">Guardar</button></div>
   </div>
@@ -781,13 +791,13 @@ function cm(d){
   var pgO=document.getElementById('pg-obra-res'); if(pgO&&pgO.classList.contains('on')) renObraRes();
 }
 function fmt(n){return Math.round(n*100)/100;}
-function fmtE(n){return fmt(n).toLocaleString('es-ES')+' EUR';}
+function fmtE(n){return fmt(n).toLocaleString('es-ES')+' €';}
 function getLugar(dd){
   if(!dd||!dd.e||dd.e==='N') return '';
   if(dd.oId){var o=S.obras.find(function(x){return x.id===dd.oId;}); return o?o.name:'';}
   return dd.lugar||'';
 }
-function obrasOrd(){return S.obras.slice().sort(function(a,b){return (b.lastUsed||0)-(a.lastUsed||0);});}
+function obrasOrd(todas){return S.obras.filter(function(o){return todas||!o.archivada;}).sort(function(a,b){return (b.lastUsed||0)-(a.lastUsed||0);});}
 // Un trabajador de baja solo sale en los meses en los que tiene datos
 function ymN(y,m){return y*12+m;}
 function tieneDatos(id,y,m){
@@ -805,7 +815,7 @@ function activos(y,m){
 function sinSueldo(w){return !!w.baja&&!(w.s>0);}
 function hoyISO(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function fFecha(i){var a=(i||'').split('-');return a.length===3?a[2]+'/'+a[1]+'/'+a[0]:i;}
-function eu(n){return (Math.round(n*100)/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' EUR';}
+function eu(n){return (Math.round(n*100)/100).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:'always'})+' €';}
 function esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 var EST={W:'Trabaja',X:'Trabaja + extra',F:'Festivo',B:'Baja',A:'Ausencia',V:'Vacaciones',L:'Baja laboral',N:'No trabaja'};
 function notasMes(){
@@ -836,7 +846,7 @@ function faltasDe(id,y,m){
   for(var d=1;d<=dim(y,m);d++){var x=S.days[dk(id,y,m,d)],t=x?tipoFalta(x.e):'';if(t){r[t]++;r.l.push({d:d,k:t,e:x.e,t:x.nota||''});}}
   return r;
 }
-function nDias(n){return n+(n===1?' dia':' dias');}
+function nDias(n){return n+(n===1?' día':' días');}
 function verFaltas(){FA.y=S.y;FA.m=S.m;FA.anio=false;renFaltas();document.getElementById('m-faltas').classList.add('on');}
 function moverFaltas(n){if(FA.anio){FA.y+=n;}else{var f=new Date(FA.y,FA.m+n,1);FA.y=f.getFullYear();FA.m=f.getMonth();}renFaltas();}
 function irFalta(id,y,m,d){mclose('m-faltas');S.y=y;S.m=m;cm(0);openDia(id,d);}
@@ -855,7 +865,7 @@ function renFaltas(){
       return '<details class="fa-d"><summary>'+fila(esc(q.w.name),q.f)+'</summary><div style="padding:0 4px 8px 20px;">'+q.f.l.map(function(d){
         return '<button class="nt" style="padding:7px 4px;" onclick="irFalta(\''+q.w.id+'\','+y+','+m+','+d.d+')"><strong style="color:'+TFA[d.k][2]+';">'+(d.e==='L'?'Baja laboral':TFA[d.k][1])+'</strong> '+DN[new Date(y,m,d.d).getDay()]+' '+d.d+(d.t?' - '+esc(d.t):'')+'</button>';
       }).join('')+'</div></details>';
-    }).join('')+'<div class="fa-c" style="font-weight:700;">'+fila('Total dias',tot)+'</div>':'<p style="font-size:13px;color:#666;">No hay faltas, bajas ni vacaciones apuntadas este mes.</p>';
+    }).join('')+'<div class="fa-c" style="font-weight:700;">'+fila('Total días',tot)+'</div>':'<p style="font-size:13px;color:#666;">No hay faltas, bajas ni vacaciones apuntadas este mes.</p>';
   } else {
     var g=S.workers.map(function(w){var c=MN.map(function(_,i){return faltasDe(w.id,y,i)[FA.tipo];});return {w:w,c:c,n:c.reduce(function(a,b){return a+b;},0)};}).filter(function(q){return q.n;}).sort(function(a,b){return b.n-a.n||a.w.name.localeCompare(b.w.name);});
     var sc=MN.map(function(_,i){return g.reduce(function(a,q){return a+q.c[i];},0);});
@@ -863,7 +873,7 @@ function renFaltas(){
       return '<tr><td>'+esc(q.w.name)+(q.w.baja?' <span style="color:#666;">(ya no esta)</span>':'')+'</td>'+q.c.map(function(n){return '<td class="nr">'+(n||vacio)+'</td>';}).join('')+'<td class="nr"><strong>'+q.n+'</strong></td></tr>';
     }).join('')+'<tr style="font-weight:700;"><td>Total</td>'+sc.map(function(n){return '<td class="nr">'+(n||'-')+'</td>';}).join('')+'<td class="nr">'+sc.reduce(function(a,b){return a+b;},0)+'</td></tr></tbody></table>':'<p style="font-size:13px;color:#666;">Nada apuntado en '+y+'.</p>';
   }
-  l.innerHTML+='<p style="font-size:11px;color:#666;margin:8px 4px 0;">Dias marcados en el calendario. Faltas son las ausencias; en bajas entran Baja y Baja laboral. Toca un nombre para ver las fechas.</p>';
+  l.innerHTML+='<p style="font-size:11px;color:#666;margin:8px 4px 0;">Días marcados en el calendario. Faltas son las ausencias; en bajas entran Baja y Baja laboral. Toca un nombre para ver las fechas.</p>';
 }
 // ── HISTORIAL (lo escribe la base de datos en cada guardado) ──
 var HIST={trab:'',clave:null,filas:[]};
@@ -893,7 +903,7 @@ function txtDia(d){
   if(!d) return 'vacio';
   var t=EST[d.e]||'No trabaja',lu=getLugar(d);
   if(d.e!=='N'&&lu) t+=' en '+lu;
-  if(d.e==='X'&&d.extra) t+=', extra '+d.extra+' EUR';
+  if(d.e==='X'&&d.extra) t+=', extra '+d.extra+' €';
   if(d.nota) t+=', nota: "'+d.nota+'"';
   return t;
 }
@@ -904,13 +914,13 @@ function txtHist(h){
   if(h.seccion==='days') return [sitioHist(p),txtDia(a)+' \u2192 '+txtDia(b)];
   if(h.seccion==='pagos') return [sitioHist(p),difLista(b,a).map(function(x){return 'Pago anadido: '+txtPago(x);}).concat(difLista(a,b).map(function(x){return 'Pago borrado: '+txtPago(x);})).join('. ')];
   if(h.seccion==='nominas') return [sitioHist(p.slice(1,4)),'Neto de nomina: '+(a==null?'vacio':eu(+a))+' \u2192 '+(b==null?'vacio':eu(+b))];
-  if(h.seccion==='costes') return [sitioHist(p.slice(1,4)),(b?(a?'Nomina actualizada':'Nomina importada'):'Nomina quitada')+(p[4]==='x'?' (paga extra)':'')+((b||a).solo?': Seguridad Social ':': coste ')+eu((b||a).coste)];
+  if(h.seccion==='costes') return [sitioHist(p.slice(1,4)),(b?(a?'Nómina actualizada':'Nómina importada'):'Nómina quitada')+(p[4]==='x'?' (paga extra)':'')+((b||a).solo?': Seguridad Social ':': coste ')+eu((b||a).coste)];
   if(h.seccion==='ss'){q=h.clave.split('|');return ['Seguridad Social, '+MN[+q[1]].toLowerCase()+' '+q[0],(a==null?'vacio':eu(+a))+' \u2192 '+(b==null?'vacio':eu(+b))];}
-  var L=h.seccion==='workers'?{name:'Nombre',s:'Sueldo/dia',ex:'Extra/dia',c:'Cargo',nif:'DNI',modo:'Como cobra',baja:'Fecha de baja',nota:'Nota'}:{name:'Nombre',color:'Color'};
+  var L=h.seccion==='workers'?{name:'Nombre',s:'Sueldo/día',ex:'Extra/día',c:'Cargo',nif:'DNI',modo:'Cómo cobra',baja:'Fecha de baja',nota:'Nota'}:{name:'Nombre',color:'Color',archivada:'Archivada'};
   var n=(b||a).name,tipo=h.seccion==='workers'?'Trabajador ':'Obra ';
-  if(!a) return [n,tipo+'anadido'+(b.s?', '+b.s+' EUR/dia':'')];
+  if(!a) return [n,tipo+'anadido'+(b.s?', '+b.s+' €/día':'')];
   if(!b) return [n,tipo+'eliminado'];
-  return [n,Object.keys(L).filter(function(k){return String(a[k]==null?'':a[k])!==String(b[k]==null?'':b[k]);}).map(function(k){function v(o){var x=o[k];return x==null||x===''?'vacio':k==='baja'?fFecha(x):k==='modo'?MODO[x][1].toLowerCase():x;}return k==='color'?'Color cambiado':L[k]+': '+v(a)+' \u2192 '+v(b);}).join('. ')];
+  return [n,Object.keys(L).filter(function(k){return String(a[k]==null?'':a[k])!==String(b[k]==null?'':b[k]);}).map(function(k){function v(o){var x=o[k];return x==null||x===''?'vacio':k==='baja'?fFecha(x):k==='modo'?MODO[x][1].toLowerCase():x===true?'si':x;}return k==='color'?'Color cambiado':L[k]+': '+v(a)+' \u2192 '+v(b);}).join('. ')];
 }
 function filaHist(h){
   var t=txtHist(h),f=new Date(h.ts);
@@ -1011,7 +1021,7 @@ function renCal(){
       th+='<th class="sth">Sem '+(c.idx+1)+'<br><span style="font-size:9px;">'+c.s.d1+'-'+c.s.d2+'</span></th>';
     }
   });
-  th+='<th>Dias</th><th>Bruto</th><th style="color:#185FA5;">Nom.Tr.</th><th style="color:#D85A30;">Ef.Nec.</th><th style="color:#D85A30;border-left:2px solid #ddd;">Pte.Total</th><th>Cobros</th></tr>';
+  th+='<th>Días</th><th>Bruto</th><th style="color:#185FA5;">Nom.Tr.</th><th style="color:#D85A30;">Ef.Nec.</th><th style="color:#D85A30;border-left:2px solid #ddd;">Pte.Total</th><th>Cobros</th></tr>';
 
   var tb='';
   var colD=new Array(total+2).fill(0),fT=0,fC=0;
@@ -1028,10 +1038,10 @@ function renCal(){
         return{wd:swd,ec:sec,bruto:sb2,cob:sc,pdte:sb2-sc};
       });
       var arrBadge='';
-      if(sr.arr<0){var py2=y,pm2=m-1;if(pm2<0){pm2=11;py2--;}arrBadge='<div class="arr-badge">Arrastre '+MN[pm2]+': '+sr.arr.toLocaleString('es-ES')+' EUR</div>';}
+      if(sr.arr<0){var py2=y,pm2=m-1;if(pm2<0){pm2=11;py2--;}arrBadge='<div class="arr-badge">Arrastre '+MN[pm2]+': '+sr.arr.toLocaleString('es-ES')+' €</div>';}
       var r='<tr><td class="nc"><div style="display:flex;align-items:center;gap:8px;">'+btnModo(w)+'<div><div style="font-size:11px;font-weight:700;">'+w.name+'</div>'+
         '<div style="font-size:9px;color:#888;">'+(w.c||'')+'</div>'+
-        '<div style="font-size:9px;color:#0F6E56;">'+(w.s||0)+'EUR/d'+(w.ex?' +'+w.ex+'EUR':'')+'</div>'+
+        '<div style="font-size:9px;color:#0F6E56;">'+(w.s||0)+'€/d'+(w.ex?' +'+w.ex+'€':'')+'</div>'+
         arrBadge+'</div></div></td>';
       cols.forEach(function(c){
         if(c.t==='d'){
@@ -1051,9 +1061,9 @@ function renCal(){
             '</div></td>';
         } else {
           var ss=semStats[c.idx];
-          var ph=ss.pdte>0?'<span class="sv3">Pdte: '+ss.pdte.toLocaleString('es-ES')+'EUR</span>':ss.pdte<0?'<span class="sv4">'+ss.pdte.toLocaleString('es-ES')+'EUR</span>':'<span class="sv5">Al dia</span>';
-          r+='<td class="sc"><span class="sv">'+ss.wd+'d'+(ss.ec?' +'+ss.ec:'')+' - '+ss.bruto.toLocaleString('es-ES')+'EUR</span>'+
-            '<span class="sv2">Cob: '+ss.cob.toLocaleString('es-ES')+'EUR</span>'+ph+'</td>';
+          var ph=ss.pdte>0?'<span class="sv3">Pdte: '+ss.pdte.toLocaleString('es-ES')+'€</span>':ss.pdte<0?'<span class="sv4">'+ss.pdte.toLocaleString('es-ES')+'€</span>':'<span class="sv5">Al día</span>';
+          r+='<td class="sc"><span class="sv">'+ss.wd+'d'+(ss.ec?' +'+ss.ec:'')+' - '+ss.bruto.toLocaleString('es-ES')+'€</span>'+
+            '<span class="sv2">Cob: '+ss.cob.toLocaleString('es-ES')+'€</span>'+ph+'</td>';
         }
       });
       var pArr=S.pagos[pk(w.id,y,m)]||[];
@@ -1065,13 +1075,13 @@ function renCal(){
       var ptEf=nom>0?Math.max(0,efNec-pEf):Math.max(0,sr.bruto-pTr-pEf);
       var ptTotal=ptTr+ptEf;
       var cPos='color:#0F6E56;font-weight:700;',cNeg='color:#D85A30;font-weight:700;';
-      var brutoHtml=sr.bruto.toLocaleString('es-ES')+'EUR';
-      if(sr.arr<0){var py3=y,pm3=m-1;if(pm3<0){pm3=11;py3--;}brutoHtml+='<br><span style="font-size:9px;color:#BA7517;">'+sr.arr.toLocaleString('es-ES')+'EUR ('+MN[pm3].substring(0,3)+')</span>';}
+      var brutoHtml=sr.bruto.toLocaleString('es-ES')+'€';
+      if(sr.arr<0){var py3=y,pm3=m-1;if(pm3<0){pm3=11;py3--;}brutoHtml+='<br><span style="font-size:9px;color:#BA7517;">'+sr.arr.toLocaleString('es-ES')+'€ ('+MN[pm3].substring(0,3)+')</span>';}
       r+='<td class="tc">'+wd+'d'+(ec?' +'+ec:'')+'</td>';
       r+='<td class="tc" style="white-space:nowrap;">'+brutoHtml+'</td>';
-      r+='<td style="white-space:nowrap;font-size:10px;color:#185FA5;font-weight:700;">'+(nom>0?nom.toLocaleString('es-ES')+'EUR':'—')+'</td>';
-      r+='<td style="white-space:nowrap;font-size:10px;color:#D85A30;font-weight:700;">'+(nom>0?efNec.toLocaleString('es-ES')+'EUR':'—')+'</td>';
-      r+='<td style="white-space:nowrap;font-size:11px;border-left:2px solid #ddd;'+(ptTotal>0?cNeg:cPos)+'">'+ptTotal.toLocaleString('es-ES')+'EUR</td>';
+      r+='<td style="white-space:nowrap;font-size:10px;color:#185FA5;font-weight:700;">'+(nom>0?nom.toLocaleString('es-ES')+'€':'—')+'</td>';
+      r+='<td style="white-space:nowrap;font-size:10px;color:#D85A30;font-weight:700;">'+(nom>0?efNec.toLocaleString('es-ES')+'€':'—')+'</td>';
+      r+='<td style="white-space:nowrap;font-size:11px;border-left:2px solid #ddd;'+(ptTotal>0?cNeg:cPos)+'">'+ptTotal.toLocaleString('es-ES')+'€</td>';
       r+='<td><span class="cb '+cbCls+'" onclick="openPag(\''+w.id+'\')" title="'+esc(pArr.filter(function(p){return p.nota;}).map(function(p){return p.nota;}).join(' / '))+'">'+( pArr.length===0?'+ Cobro':pArr.length+'p')+(pArr.some(function(p){return p.nota;})?'<span class="pn"></span>':'')+'</span></td>';
       r+='</tr>';
       tb+=r;
@@ -1083,7 +1093,7 @@ function renCal(){
       } else {
         var stot=0;
         ws.forEach(function(w){for(var d=c.s.d1;d<=c.s.d2;d++){var e=(S.days[dk(w.id,y,m,d)]||{}).e||'N';if(e==='W'||e==='X')stot+=w.s||0;if(e==='X')stot+=parseFloat(w.ex)||0;}});
-        fr+='<td class="sc" style="font-weight:700;color:#0F6E56;">'+stot.toLocaleString('es-ES')+'EUR</td>';
+        fr+='<td class="sc" style="font-weight:700;color:#0F6E56;">'+stot.toLocaleString('es-ES')+'€</td>';
       }
     });
     var tNom=0,tEfNec=0,tPtTotal=0;
@@ -1096,10 +1106,10 @@ function renCal(){
       var ptEf2=nom2>0?Math.max(0,efNec2-pEf2):Math.max(0,sr2.bruto-pEf2-pTr2);
       tNom+=nom2; tEfNec+=efNec2; tPtTotal+=(ptTr2+ptEf2);
     });
-    fr+='<td></td><td style="color:#0F6E56;font-weight:700;font-size:10px;">'+fT.toLocaleString('es-ES')+'EUR</td>';
-    fr+='<td style="color:#185FA5;font-weight:700;font-size:10px;">'+tNom.toLocaleString('es-ES')+'EUR</td>';
-    fr+='<td style="color:#D85A30;font-weight:700;font-size:10px;">'+tEfNec.toLocaleString('es-ES')+'EUR</td>';
-    fr+='<td style="color:'+(tPtTotal>0?'#D85A30':'#0F6E56')+';font-weight:700;font-size:11px;border-left:2px solid #ddd;">'+tPtTotal.toLocaleString('es-ES')+'EUR</td>';
+    fr+='<td></td><td style="color:#0F6E56;font-weight:700;font-size:10px;">'+fT.toLocaleString('es-ES')+'€</td>';
+    fr+='<td style="color:#185FA5;font-weight:700;font-size:10px;">'+tNom.toLocaleString('es-ES')+'€</td>';
+    fr+='<td style="color:#D85A30;font-weight:700;font-size:10px;">'+tEfNec.toLocaleString('es-ES')+'€</td>';
+    fr+='<td style="color:'+(tPtTotal>0?'#D85A30':'#0F6E56')+';font-weight:700;font-size:11px;border-left:2px solid #ddd;">'+tPtTotal.toLocaleString('es-ES')+'€</td>';
     fr+='<td></td></tr>';
     tb+=fr;
   }
@@ -1111,7 +1121,7 @@ function renCal(){
 function buildOS(selId,custom){
   var sel=document.getElementById('d-obra');
   sel.innerHTML='<option value="">Sin asignar</option>';
-  obrasOrd().forEach(function(o){
+  obrasOrd(true).filter(function(o){return !o.archivada||o.id===selId;}).forEach(function(o){
     var op=document.createElement('option'); op.value=o.id; op.textContent=o.name;
     if(o.id===selId) op.selected=true; sel.appendChild(op);
   });
@@ -1161,20 +1171,20 @@ function refPag(){
   if(!PC) return;
   var wId=PC.wId,y=PC.y,m=PC.m,w=PC.w,sr=saldoReal(w,y,m);
   var arrEl=document.getElementById('arr-info');
-  if(sr.arr<0){var py2=y,pm2=m-1;if(pm2<0){pm2=11;py2--;}arrEl.style.display='block';arrEl.textContent='Arrastre de '+MN[pm2]+' '+py2+': '+sr.arr.toLocaleString('es-ES')+' EUR.';}
+  if(sr.arr<0){var py2=y,pm2=m-1;if(pm2<0){pm2=11;py2--;}arrEl.style.display='block';arrEl.textContent='Arrastre de '+MN[pm2]+' '+py2+': '+sr.arr.toLocaleString('es-ES')+' €.';}
   else arrEl.style.display='none';
-  document.getElementById('p-bruto').textContent=sr.bruto.toLocaleString('es-ES')+' EUR';
-  document.getElementById('p-cob').textContent=sr.cobrado.toLocaleString('es-ES')+' EUR';
+  document.getElementById('p-bruto').textContent=sr.bruto.toLocaleString('es-ES')+' €';
+  document.getElementById('p-cob').textContent=sr.cobrado.toLocaleString('es-ES')+' €';
   var pdteEl=document.getElementById('p-pdte');
   var pdte=sr.bruto-sr.cobrado;
-  pdteEl.textContent=pdte.toLocaleString('es-ES')+' EUR';
+  pdteEl.textContent=pdte.toLocaleString('es-ES')+' €';
   pdteEl.style.color=pdte>0?'#185FA5':pdte<0?'#E24B4A':'#0F6E56';
   var pags=S.pagos[pk(wId,y,m)]||[],lista=document.getElementById('p-lista');
   if(!pags.length){lista.innerHTML='<div style="text-align:center;padding:1rem;color:#888;font-size:12px;">Sin pagos este mes.</div>';return;}
   var html='';
   for(var i=pags.length-1;i>=0;i--){
     var p=pags[i];
-    html+='<div class="pi"><div style="flex:1;"><div style="display:flex;align-items:center;gap:5px;"><span class="pf '+fCls(p.f)+'">'+fLbl(p.f)+'</span><span style="font-size:10px;color:#888;">'+(p.fecha||'')+'</span></div>'+(p.nota?'<div style="font-size:10px;color:#888;font-style:italic;margin-top:2px;">'+p.nota+'</div>':'')+'</div><div class="pim">'+parseFloat(p.imp).toLocaleString('es-ES')+' EUR</div><button class="btn r sm" onclick="delP('+i+')">X</button></div>';
+    html+='<div class="pi"><div style="flex:1;"><div style="display:flex;align-items:center;gap:5px;"><span class="pf '+fCls(p.f)+'">'+fLbl(p.f)+'</span><span style="font-size:10px;color:#888;">'+(p.fecha||'')+'</span></div>'+(p.nota?'<div style="font-size:10px;color:#888;font-style:italic;margin-top:2px;">'+p.nota+'</div>':'')+'</div><div class="pim">'+parseFloat(p.imp).toLocaleString('es-ES')+' €</div><button class="btn r sm" onclick="delP('+i+')">X</button></div>';
   }
   lista.innerHTML=html;
 }
@@ -1211,11 +1221,11 @@ function renNom(){
     var ptdEf=nomina>0?Math.max(0,restoEf-pagoEf):Math.max(0,bruto-pagoTr-pagoEf);
     var estadoCls,estadoTxt;
     var trBase=Math.min(nomina,bruto);
-    if(nomina===0){estadoCls='pdte';estadoTxt='Sin nomina';}
+    if(nomina===0){estadoCls='pdte';estadoTxt='Sin nómina';}
     else if(pagoTr>=trBase&&pagoEf>=restoEf){estadoCls='ok';estadoTxt='Pagado';}
     else if(pagoTr>=trBase){estadoCls='parcial';estadoTxt='Transfer. OK - Ef. pdte.';}
     else{estadoCls='pdte';estadoTxt='Pendiente';}
-    html+='<div class="nom-card"><div class="nom-head"><div class="ava">'+ini(w.name)+'</div><div style="flex:1;"><div style="font-size:13px;font-weight:700;">'+w.name+'</div><div style="font-size:11px;color:#888;">'+(w.c||'')+' - '+wd+' dias trabajados</div></div><span class="nom-estado '+estadoCls+'">'+estadoTxt+'</span></div><div class="nom-body"><div class="nom-grid"><div class="nom-item"><div class="nom-lbl">Total devengado</div><div class="nom-val green">'+bruto.toLocaleString('es-ES')+' EUR</div></div><div class="nom-item"><div class="nom-lbl">Nomina (transf.)</div><div class="nom-val blue">'+(nomina>0?nomina.toLocaleString('es-ES')+' EUR':'Sin datos')+'</div></div><div class="nom-item"><div class="nom-lbl">Resto efectivo</div><div class="nom-val ora">'+(nomina>0?restoEf.toLocaleString('es-ES')+' EUR':'Sin datos')+'</div></div><div class="nom-item"><div class="nom-lbl">Saldo pendiente</div><div class="nom-val '+(saldo>0?'ora':saldo<0?'red':'green')+'">'+saldo.toLocaleString('es-ES')+' EUR</div></div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;"><label style="font-size:12px;font-weight:600;white-space:nowrap;">Nomina neta '+MN[m]+' (EUR):</label><input type="number" min="0" step="0.01" placeholder="0.00" value="'+(nomina||'')+'" id="ni-'+w.id+'" style="width:130px;"><button class="btn g" onclick="saveNom(\''+w.id+'\')">Guardar</button></div>'+(nomina>0?'<div class="nom-desglose"><div style="font-size:11px;font-weight:700;color:#0F6E56;margin-bottom:6px;">Desglose de pago</div><div class="nom-row"><span>Total devengado ('+wd+' dias x '+(w.s||0)+' EUR)</span><span style="font-weight:700;">'+bruto.toLocaleString('es-ES')+' EUR</span></div><div class="nom-row" style="border-top:1px solid #9FE1CB;margin-top:4px;padding-top:8px;color:#185FA5;"><span><strong>Nomina por transferencia</strong></span><span style="font-weight:700;color:#185FA5;">'+nomina.toLocaleString('es-ES')+' EUR</span></div><div class="nom-row" style="color:#888;font-size:11px;"><span>Ya pagado por transferencia</span><span>'+pagoTr.toLocaleString('es-ES')+' EUR</span></div><div class="nom-row" style="color:'+(ptdTr>0?'#D85A30':'#0F6E56')+';font-weight:700;"><span>Pendiente por transferencia</span><span>'+ptdTr.toLocaleString('es-ES')+' EUR</span></div><div class="nom-row" style="border-top:1px solid #9FE1CB;margin-top:4px;padding-top:8px;color:#D85A30;"><span><strong>Diferencia a pagar en efectivo</strong></span><span style="font-weight:700;color:#D85A30;">'+restoEf.toLocaleString('es-ES')+' EUR</span></div><div class="nom-row" style="color:#888;font-size:11px;"><span>Ya pagado en efectivo</span><span>'+pagoEf.toLocaleString('es-ES')+' EUR</span></div><div class="nom-row" style="color:'+(ptdEf>0?'#D85A30':'#0F6E56')+';font-weight:700;"><span>Pendiente en efectivo</span><span>'+ptdEf.toLocaleString('es-ES')+' EUR</span></div><div class="nom-row" style="border-top:2px solid #1D9E75;margin-top:6px;padding-top:8px;font-size:13px;"><span><strong>TOTAL PENDIENTE</strong></span><span style="font-weight:700;color:'+(saldo>0?'#D85A30':saldo<0?'#E24B4A':'#0F6E56')+';">'+saldo.toLocaleString('es-ES')+' EUR</span></div></div>':'')+htmlCoste(w.id,y,m)+'</div></div>';
+    html+='<div class="nom-card"><div class="nom-head"><div class="ava">'+ini(w.name)+'</div><div style="flex:1;"><div style="font-size:13px;font-weight:700;">'+w.name+'</div><div style="font-size:11px;color:#888;">'+(w.c||'')+' - '+wd+' días trabajados</div></div><span class="nom-estado '+estadoCls+'">'+estadoTxt+'</span></div><div class="nom-body"><div class="nom-grid"><div class="nom-item"><div class="nom-lbl">Total devengado</div><div class="nom-val green">'+bruto.toLocaleString('es-ES')+' €</div></div><div class="nom-item"><div class="nom-lbl">Nómina (transf.)</div><div class="nom-val blue">'+(nomina>0?nomina.toLocaleString('es-ES')+' €':'Sin datos')+'</div></div><div class="nom-item"><div class="nom-lbl">Resto efectivo</div><div class="nom-val ora">'+(nomina>0?restoEf.toLocaleString('es-ES')+' €':'Sin datos')+'</div></div><div class="nom-item"><div class="nom-lbl">Saldo pendiente</div><div class="nom-val '+(saldo>0?'ora':saldo<0?'red':'green')+'">'+saldo.toLocaleString('es-ES')+' €</div></div></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;"><label style="font-size:12px;font-weight:600;white-space:nowrap;">Nómina neta '+MN[m]+' (€):</label><input type="number" min="0" step="0.01" placeholder="0.00" value="'+(nomina||'')+'" id="ni-'+w.id+'" style="width:130px;"><button class="btn g" onclick="saveNom(\''+w.id+'\')">Guardar</button></div>'+(nomina>0?'<div class="nom-desglose"><div style="font-size:11px;font-weight:700;color:#0F6E56;margin-bottom:6px;">Desglose de pago</div><div class="nom-row"><span>Total devengado ('+wd+' dias x '+(w.s||0)+' €)</span><span style="font-weight:700;">'+bruto.toLocaleString('es-ES')+' €</span></div><div class="nom-row" style="border-top:1px solid #9FE1CB;margin-top:4px;padding-top:8px;color:#185FA5;"><span><strong>Nómina por transferencia</strong></span><span style="font-weight:700;color:#185FA5;">'+nomina.toLocaleString('es-ES')+' €</span></div><div class="nom-row" style="color:#888;font-size:11px;"><span>Ya pagado por transferencia</span><span>'+pagoTr.toLocaleString('es-ES')+' €</span></div><div class="nom-row" style="color:'+(ptdTr>0?'#D85A30':'#0F6E56')+';font-weight:700;"><span>Pendiente por transferencia</span><span>'+ptdTr.toLocaleString('es-ES')+' €</span></div><div class="nom-row" style="border-top:1px solid #9FE1CB;margin-top:4px;padding-top:8px;color:#D85A30;"><span><strong>Diferencia a pagar en efectivo</strong></span><span style="font-weight:700;color:#D85A30;">'+restoEf.toLocaleString('es-ES')+' €</span></div><div class="nom-row" style="color:#888;font-size:11px;"><span>Ya pagado en efectivo</span><span>'+pagoEf.toLocaleString('es-ES')+' €</span></div><div class="nom-row" style="color:'+(ptdEf>0?'#D85A30':'#0F6E56')+';font-weight:700;"><span>Pendiente en efectivo</span><span>'+ptdEf.toLocaleString('es-ES')+' €</span></div><div class="nom-row" style="border-top:2px solid #1D9E75;margin-top:6px;padding-top:8px;font-size:13px;"><span><strong>TOTAL PENDIENTE</strong></span><span style="font-weight:700;color:'+(saldo>0?'#D85A30':saldo<0?'#E24B4A':'#0F6E56')+';">'+saldo.toLocaleString('es-ES')+' €</span></div></div>':'')+htmlCoste(w.id,y,m)+'</div></div>';
   });
   // Recuadro totales al final
   var totalPdteTr=0,totalPdteEf=0;
@@ -1235,15 +1245,15 @@ function renNom(){
     +'<div style="display:flex;gap:12px;flex-wrap:wrap;">'
     +'<div style="flex:1;min-width:140px;background:#185FA5;border-radius:8px;padding:12px 16px;">'
     +'<div style="font-size:11px;color:#aed6f1;margin-bottom:4px;">Pendiente transferencia</div>'
-    +'<div style="font-size:18px;font-weight:700;">'+totalPdteTr.toLocaleString('es-ES')+' EUR</div>'
+    +'<div style="font-size:18px;font-weight:700;">'+totalPdteTr.toLocaleString('es-ES')+' €</div>'
     +'</div>'
     +'<div style="flex:1;min-width:140px;background:#7D4E00;border-radius:8px;padding:12px 16px;">'
     +'<div style="font-size:11px;color:#f0d9b5;margin-bottom:4px;">Pendiente efectivo</div>'
-    +'<div style="font-size:18px;font-weight:700;">'+totalPdteEf.toLocaleString('es-ES')+' EUR</div>'
+    +'<div style="font-size:18px;font-weight:700;">'+totalPdteEf.toLocaleString('es-ES')+' €</div>'
     +'</div>'
     +'<div style="flex:1;min-width:140px;background:'+(totalPdte>0?'#922B21':'#0F6E56')+';border-radius:8px;padding:12px 16px;">'
     +'<div style="font-size:11px;color:#fadbd8;margin-bottom:4px;">TOTAL PENDIENTE</div>'
-    +'<div style="font-size:20px;font-weight:700;">'+totalPdte.toLocaleString('es-ES')+' EUR</div>'
+    +'<div style="font-size:20px;font-weight:700;">'+totalPdte.toLocaleString('es-ES')+' €</div>'
     +'</div>'
     +'</div>'
     +'</div>';
@@ -1257,7 +1267,7 @@ function prevSS(){
   var pr=document.getElementById('ss-preview');
   var pm=S.m+1>11?0:S.m+1, py=S.m+1>11?S.y+1:S.y;
   if(v>0){
-    document.getElementById('ss-preview-txt').textContent=MN[pm]+' '+py+' — '+v.toLocaleString('es-ES')+' EUR';
+    document.getElementById('ss-preview-txt').textContent=MN[pm]+' '+py+' — '+v.toLocaleString('es-ES')+' €';
     pr.style.display='block';
   } else { pr.style.display='none'; }
 }
@@ -1282,11 +1292,11 @@ function renSSCard(y,m){
   var au=document.getElementById('ss-auto'),tc=totalCostes(y,m);
   if(tc.n){
     au.style.display='block';
-    au.innerHTML='Segun las '+tc.n+' nominas importadas: <strong>'+eu(tc.ss+tc.st)+'</strong> ('+eu(tc.ss)+' empresa + '+eu(tc.st)+' trabajadores). <button class="btn sm" onclick="usarSS()">Usar este importe</button>';
+    au.innerHTML='Según las '+tc.n+' nóminas importadas: <strong>'+eu(tc.ss+tc.st)+'</strong> ('+eu(tc.ss)+' empresa + '+eu(tc.st)+' trabajadores). <button class="btn sm" onclick="usarSS()">Usar este importe</button>';
   } else au.style.display='none';
   if(val>0){
     savedDiv.style.display='flex';
-    document.getElementById('ss-saved-val').textContent=val.toLocaleString('es-ES')+' EUR';
+    document.getElementById('ss-saved-val').textContent=val.toLocaleString('es-ES')+' €';
     document.getElementById('ss-saved-when').textContent='Pago: finales '+MN[pm]+' '+py;
   } else {
     savedDiv.style.display='none';
@@ -1295,33 +1305,34 @@ function renSSCard(y,m){
 function saveNom(wId){
   var inp=document.getElementById('ni-'+wId); if(!inp) return;
   S.nominas[nk(wId,S.y,S.m)]=parseFloat(inp.value)||0;
-  schedSave(); renNom(); toast('Nomina guardada');
+  schedSave(); renNom(); toast('Nómina guardada');
 }
 
 // ── POR OBRAS ─────────────────────────────────────────────────
 // ── NOMINAS DE LA ASESORIA ───────────────────────────────────
-// S.costes['c||trabajador||anio||mes||tipo'] = {liq,dev,ss,st,emb,coste}   tipo: n=nomina, x=paga extra
+// S.costes['c||trabajador||anio||mes||tipo'] = {liq,dev,ss,st,emb,coste}   tipo: n=nómina, x=paga extra
 function ck(id,y,m,t){return 'c||'+id+'||'+y+'||'+m+'||'+t;}
 function normNif(t){return String(t||'').toUpperCase().replace(/[^0-9A-Z]/g,'');}
 function r2(n){return Math.round(n*100)/100;}
 // Lo que se paga aparte del trabajador: Seguridad Social (empresa y trabajador) e IRPF
-function cargasDe(c){return Math.max(0,c.coste-c.liq-(c.emb||0));}
+function irpfDe(c){return c.solo?(c.irpf||0):Math.max(0,r2(c.dev-c.liq-c.st-(c.emb||0)));}
+function cargasDe(c){return r2(c.ss+c.st+irpfDe(c));}
 function costesW(id,y,m){return ['n','x'].map(function(t){return S.costes[ck(id,y,m,t)];}).filter(Boolean);}
 function totalCostes(y,m){
   var t={n:0,ss:0,st:0,irpf:0,coste:0,liq:0,solo:0},suf='||'+y+'||'+m+'||';
   Object.keys(S.costes).forEach(function(k){
     if(k.indexOf(suf)<0) return; var c=S.costes[k];
-    t.n++;t.ss+=c.ss;t.st+=c.st;t.coste+=c.coste;t.liq+=c.liq;if(c.solo)t.solo++;else t.irpf+=r2(c.dev-c.liq-c.st-(c.emb||0));
+    t.n++;t.ss+=c.ss;t.st+=c.st;t.coste+=c.coste;t.liq+=c.liq;if(c.solo)t.solo++;t.irpf+=irpfDe(c);
   });
   return t;
 }
 function htmlCoste(id,y,m){
   return costesW(id,y,m).map(function(c){
-    if(c.solo) return '<div class="nom-desglose" style="background:#F1F3FC;border-color:#C3C9F0;margin-top:10px;"><div style="font-size:11px;font-weight:700;color:#1F2AA5;margin-bottom:6px;">Seguridad Social</div><div class="nom-row"><span>A cargo de la empresa</span><span>'+eu(c.ss)+'</span></div><div class="nom-row"><span>A cargo del trabajador</span><span>'+eu(c.st)+'</span></div><div class="nom-row" style="font-weight:700;font-size:13px;"><span>Total a la Seguridad Social</span><span>'+eu(c.ss+c.st)+'</span></div></div>';
+    if(c.solo) return '<div class="nom-desglose" style="background:#F1F3FC;border-color:#C3C9F0;margin-top:10px;"><div style="font-size:11px;font-weight:700;color:#1F2AA5;margin-bottom:6px;">Seguridad Social</div><div class="nom-row"><span>A cargo de la empresa</span><span>'+eu(c.ss)+'</span></div><div class="nom-row"><span>A cargo del trabajador</span><span>'+eu(c.st)+'</span></div><div class="nom-row" style="font-weight:700;font-size:13px;"><span>Total a la Seguridad Social</span><span>'+eu(c.ss+c.st)+'</span></div>'+(irpfDe(c)?'<div class="nom-row"><span>Retención de IRPF (a Hacienda)</span><span>'+eu(irpfDe(c))+'</span></div>':'')+'</div>';
     var irpf=r2(c.dev-c.liq-c.st-(c.emb||0));
     function f(a,b,x){return '<div class="nom-row"'+(x||'')+'><span>'+a+'</span><span>'+eu(b)+'</span></div>';}
-    return '<div class="nom-desglose" style="background:#F1F3FC;border-color:#C3C9F0;margin-top:10px;"><div style="font-size:11px;font-weight:700;color:#1F2AA5;margin-bottom:6px;">'+(c.t==='x'?'Paga extra':'Coste segun la nomina')+'</div>'+
-      f('Bruto de nomina',c.dev)+f('Seguridad Social a cargo de la empresa',c.ss)+
+    return '<div class="nom-desglose" style="background:#F1F3FC;border-color:#C3C9F0;margin-top:10px;"><div style="font-size:11px;font-weight:700;color:#1F2AA5;margin-bottom:6px;">'+(c.t==='x'?'Paga extra':'Coste según la nómina')+'</div>'+
+      f('Bruto de nómina',c.dev)+f('Seguridad Social a cargo de la empresa',c.ss)+
       '<div class="nom-row" style="font-weight:700;font-size:13px;"><span>Coste total para la empresa</span><span>'+eu(c.coste)+'</span></div>'+
       '<div style="font-size:11px;color:#555;margin-top:6px;">Del bruto: '+eu(c.liq)+' netos, '+eu(c.st)+' de Seguridad Social del trabajador'+(irpf>0?', '+eu(irpf)+' de IRPF y otras deducciones':'')+(c.emb?', '+eu(c.emb)+' de embargo':'')+'.</div></div>';
   }).join('');
@@ -1329,7 +1340,39 @@ function htmlCoste(id,y,m){
 function renCostesMes(y,m){
   var t=totalCostes(y,m),e=document.getElementById('nom-costes'); if(!e) return;
   function c(a,b,k){return '<div class="scard"><div class="slbl">'+a+'</div><div class="sval '+(k||'')+'" style="font-size:16px;">'+b+'</div></div>';}
-  e.innerHTML=t.n?'<div class="scards" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));">'+c('Nominas importadas',t.n)+(t.solo?'':c('Netos',eu(t.liq),'blue'))+c('Seg. Social empresa',eu(t.ss),'ora')+c('Seg. Social trabajadores',eu(t.st))+(t.solo?c('Total Seg. Social',eu(t.ss+t.st),'green'):c('Coste total nominas',eu(t.coste),'green'))+'</div>':'';
+  e.innerHTML=t.n?'<div class="scards" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));">'+c('Nóminas importadas',t.n)+(t.solo?'':c('Netos',eu(t.liq),'blue'))+c('Seg. Social empresa',eu(t.ss),'ora')+c('Seg. Social trabajadores',eu(t.st))+(t.solo?c('Total Seg. Social',eu(t.ss+t.st),'green'):c('Coste total nóminas',eu(t.coste),'green'))+(t.irpf?c('Retenciones IRPF',eu(t.irpf)):'')+'</div>':'';
+  e.innerHTML+=htmlPrevision(y,m);
+}
+// ── PREVISION DE SEGURIDAD SOCIAL ──
+// Toma la cuota de la ultima nómina de cada uno que sigue en plantilla ese mes
+function mesTxt(k){return MN[k%12].toLowerCase()+' '+Math.floor(k/12);}
+function prevision(y,m){
+  var obj=ymN(y,m),base=-1;
+  Object.keys(S.costes).forEach(function(k){var p=k.split('||'),q=ymN(+p[2],+p[3]);if(p[4]==='n'&&q<obj&&q>base)base=q;});
+  if(base<0) return null;
+  var by=Math.floor(base/12),bm=base%12,r={base:base,si:[],fuera:[],nuevos:[],total:0,ss:0,st:0,est:0},lab=0,d;
+  for(d=1;d<=dim(y,m);d++){var g=new Date(y,m,d).getDay();if(g&&g!==6)lab++;}
+  S.workers.forEach(function(w){
+    var c=S.costes[ck(w.id,by,bm,'n')],b=w.baja?w.baja.split('-'):null,fuera=b&&ymN(+b[0],+b[1]-1)<obj;
+    if(c){if(fuera)r.fuera.push(w);else{r.si.push({w:w,v:r2(c.ss+c.st)});r.ss+=c.ss;r.st+=c.st;}return;}
+    if(fuera) return;
+    var n=0,t=0;for(d=1;d<=dim(y,m);d++){var e=(S.days[dk(w.id,y,m,d)]||{}).e;if(e==='W'||e==='X'){t++;n++;}else if(e==='A'||e==='F'||e==='V')n++;}
+    if(t) r.nuevos.push({w:w,p:Math.min(1,n/lab)});
+  });
+  r.total=r2(r.ss+r.st);
+  var med=r.si.length?r.total/r.si.length:0;
+  r.nuevos.forEach(function(q){q.v=r2(med*q.p);r.est+=q.v;}); r.est=r2(r.est);
+  r.si.sort(function(a,b){return b.v-a.v;});
+  return r;
+}
+function htmlPrevision(y,m){
+  var t=totalCostes(y,m),sig=mesTxt(ymN(y,m)+1),h='<div class="prev"><div style="font-size:14px;font-weight:700;color:#1F2AA5;">Seguridad Social de '+MN[m].toLowerCase()+'</div>';
+  if(t.n) return h+'<div class="prev-n">'+eu(t.ss+t.st)+'</div><div class="prev-t">Según las nominas. Se paga a finales de '+sig+'.</div></div>';
+  var r=prevision(y,m); if(!r) return '';
+  h+='<div class="prev-n">'+eu(r.total)+'</div><div class="prev-t"><strong>Previsión</strong> con las nóminas de '+mesTxt(r.base)+'. Se pagaría a finales de '+sig+'. '+eu(r.ss)+' de la empresa y '+eu(r.st)+' de los trabajadores.</div>';
+  if(r.nuevos.length) h+='<div class="prev-t" style="margin-top:8px;"><strong>Puede subir unos '+eu(r.est)+'</strong> si están dados de alta: '+r.nuevos.map(function(q){return esc(q.w.name);}).join(', ')+'. Trabajan este mes y no tenían nómina el mes de referencia. Es una estimación por los días marcados.</div>';
+  if(r.fuera.length) h+='<div class="prev-t" style="margin-top:8px;">No se cuentan, por estar de baja en la app: '+r.fuera.map(function(w){return esc(w.name);}).join(', ')+'.</div>';
+  return h+'<details style="margin-top:8px;font-size:13px;"><summary style="cursor:pointer;">Ver por trabajador ('+r.si.length+')</summary><div style="max-width:420px;padding-top:6px;">'+r.si.map(function(q){return '<div class="nom-row"><span>'+esc(q.w.name)+'</span><span>'+eu(q.v)+'</span></div>';}).join('')+'</div></details></div>';
 }
 function usarSS(){var t=totalCostes(S.y,S.m);document.getElementById('ss-inp').value=r2(t.ss+t.st);saveSS();}
 
@@ -1405,7 +1448,7 @@ function importarNominas(inp){
   toast('Leyendo '+fs.length+(fs.length>1?' archivos...':' archivo...'));
   Promise.all(fs.map(leerPdf)).then(function(a){
     IMP=[].concat.apply([],a);
-    if(!IMP.length){alert('No he encontrado ninguna nomina en ese PDF. Si es un documento escaneado o de otro formato, la app no puede leerlo.');return;}
+    if(!IMP.length){alert('No he encontrado ninguna nómina en ese PDF. Si es un documento escaneado o de otro formato, la app no puede leerlo.');return;}
     IMP.forEach(function(r){
       var q=reconocer(r); r.id=q.id; r.por=q.por; r.av=[];
       if(r.dev>6000||r.coste>8000) r.av.push('Importe muy alto. Revisalo con la asesoria antes de importarlo.');
@@ -1417,7 +1460,7 @@ function importarNominas(inp){
 }
 function renImport(){
   var ops=S.workers.slice().sort(function(a,b){return a.name.localeCompare(b.name);});
-  document.getElementById('imp-res').innerHTML='<p style="font-size:12px;color:#555;margin:0 0 10px;">Comprueba a quien pertenece cada nomina. Solo se importan las marcadas.</p><table class="imp-tbl"><thead><tr><th></th><th>Nomina</th><th>Mes</th><th>Trabajador en la app</th><th style="text-align:right;">Neto</th><th style="text-align:right;">SS empresa</th><th style="text-align:right;">Coste total</th></tr></thead><tbody>'+IMP.map(function(r,i){
+  document.getElementById('imp-res').innerHTML='<p style="font-size:12px;color:#555;margin:0 0 10px;">Comprueba a quien pertenece cada nómina. Solo se importan las marcadas.</p><table class="imp-tbl"><thead><tr><th></th><th>Nómina</th><th>Mes</th><th>Trabajador en la app</th><th style="text-align:right;">Neto</th><th style="text-align:right;">SS empresa</th><th style="text-align:right;">Coste total</th></tr></thead><tbody>'+IMP.map(function(r,i){
     var av=r.av.slice(),act=r.id&&r.t==='n'?getNom(r.id,r.y,r.m):0;
     if(act>1&&Math.abs(act-r.liq)>1) av.push('El neto apuntado en la app es '+eu(act)+'. Se conserva.');
     if(r.id&&S.costes[ck(r.id,r.y,r.m,r.t)]) av.push('Ya estaba importada: se actualiza.');
@@ -1431,112 +1474,118 @@ function guardarImport(){
     if(!r.si||!r.id) return;
     var w=S.workers.find(function(x){return x.id===r.id;}); if(!w) return;
     if(!w.nif) w.nif=r.nif;
-    if(solo){if(r.ss+r.st>0){S.costes[ck(r.id,r.y,r.m,r.t)]={t:r.t,solo:true,liq:0,dev:0,emb:0,ss:r.ss,st:r.st,coste:r2(r.ss+r.st)};n++;ult=r;}return;}
+    if(solo){if(r.ss+r.st>0){S.costes[ck(r.id,r.y,r.m,r.t)]={t:r.t,solo:true,liq:0,dev:0,emb:0,ss:r.ss,st:r.st,irpf:Math.max(0,r2(r.dev-r.liq-r.st-r.emb)),coste:r2(r.ss+r.st)};n++;ult=r;}return;}
     S.costes[ck(r.id,r.y,r.m,r.t)]={t:r.t,liq:r.liq,dev:r.dev,ss:r.ss,st:r.st,emb:r.emb,coste:r.coste};
     if(r.t==='n'&&getNom(r.id,r.y,r.m)<=1) S.nominas[nk(r.id,r.y,r.m)]=r.liq;
     n++; ult=r;
   });
   if(!n) return;
   S.y=ult.y; S.m=ult.m;
-  schedSave(); cm(0); renW(); mclose('m-imp'); toast(n+' nominas importadas');
+  schedSave(); cm(0); renW(); mclose('m-imp'); toast(n+' nóminas importadas');
 }
 
-function getObraStats(){
-  var meses={};
-  Object.keys(S.days).forEach(function(k){var p=k.split('||');if(p.length===4)meses[p[1]+'|'+p[2]]=true;});
-  Object.keys(S.pagos).forEach(function(k){var p=k.split('||');if(p.length===3)meses[p[1]+'|'+p[2]]=true;});
-  var todasObras=S.obras.slice(); todasObras.push({id:'__sin__',name:'Sin obra asignada',color:'#aaa'});
-  var stats={};
-  todasObras.forEach(function(o){stats[o.id]={dias:{},coste:{},cobrado:{},totalDias:0,totalCoste:0,totalCobrado:0};});
+// ── COSTES POR OBRA ─────────────────────────────────────────
+// jor=jornales, sse/sst=Seguridad Social de empresa/trabajador, irpf, est=lo que falta por nominas sin meter, pag=pagado
+function nuevaCuenta(){return {dias:0,jor:0,sse:0,sst:0,irpf:0,est:0,pag:0,falta:0};}
+function suma(a,b){Object.keys(nuevaCuenta()).forEach(function(k){a[k]+=b[k];});}
+function totalReal(c){return c.jor+c.sse+c.sst+c.irpf;}
+function costesPorObra(soloMes){
+  var ids={},ws={},R={};
+  S.obras.forEach(function(o){ids[o.id]=1;}); S.workers.forEach(function(w){ws[w.id]=w;});
+  // dias de cada trabajador y mes, por obra
+  var T={};
+  function t(w,y,m){var k=w+'||'+y+'||'+m;return T[k]||(T[k]={w:w,y:+y,m:+m,n:0,ob:{}});}
   Object.keys(S.days).forEach(function(k){
-    var parts=k.split('||'); if(parts.length!==4) return;
-    var wId=parts[0],y=parseInt(parts[1]),m=parseInt(parts[2]),dd=S.days[k];
-    if(!dd||!dd.e||(dd.e!=='W'&&dd.e!=='X')) return;
-    var w=S.workers.find(function(x){return x.id===wId;}); if(!w) return;
-    var oId=dd.oId||'__sin__'; if(!stats[oId]) return;
-    var costeDia=dd.e==='X'?(w.s||0)+(parseFloat(w.ex)||0):(w.s||0);
-    if(!stats[oId].dias[wId]) stats[oId].dias[wId]=0;
-    if(!stats[oId].coste[wId]) stats[oId].coste[wId]=0;
-    stats[oId].dias[wId]+=1; stats[oId].coste[wId]+=costeDia;
-    stats[oId].totalDias+=1; stats[oId].totalCoste+=costeDia;
+    var p=k.split('||'),x=S.days[k]; if(p.length!==4||!x||(x.e!=='W'&&x.e!=='X')||!ws[p[0]]) return;
+    var q=t(p[0],p[1],p[2]),o=x.oId&&ids[x.oId]?x.oId:'__sin__',w=ws[p[0]];
+    if(!q.ob[o]) q.ob[o]={d:0,j:0};
+    q.n++; q.ob[o].d++; q.ob[o].j+=(w.s||0)+(x.e==='X'?(parseFloat(w.ex)||0):0);
   });
-  // Seguridad Social y retenciones de cada nomina, repartidas por los dias en cada obra
-  Object.keys(stats).forEach(function(o){stats[o].cargas={};stats[o].totalCargas=0;});
-  Object.keys(S.costes).forEach(function(k){
-    var p=k.split('||'),c=S.costes[k],w=p[1],y=+p[2],m=+p[3],cg=cargasDe(c),dias={},n=0;
-    for(var d=1;d<=31;d++){var x=S.days[dk(w,y,m,d)];if(x&&(x.e==='W'||x.e==='X')){var o=x.oId&&stats[x.oId]?x.oId:'__sin__';dias[o]=(dias[o]||0)+1;n++;}}
-    if(!n){dias={'__sin__':1};n=1;}
-    Object.keys(dias).forEach(function(o){var v=cg*dias[o]/n;stats[o].cargas[w]=(stats[o].cargas[w]||0)+v;stats[o].totalCargas+=v;if(!stats[o].dias[w])stats[o].dias[w]=0;});
+  Object.keys(S.costes).forEach(function(k){var p=k.split('||');if(ws[p[1]]) t(p[1],p[2],p[3]);});
+  // tarifa por dia para estimar las nominas que faltan: la del propio trabajador o la media
+  var prop={},gc=0,gn=0;
+  Object.keys(T).forEach(function(k){
+    var q=T[k],c=S.costes[ck(q.w,q.y,q.m,'n')]; q.c=costesW(q.w,q.y,q.m); q.ok=!!c;
+    if(c&&q.n>=5){var v=cargasDe(c);gc+=v;gn+=q.n;var z=prop[q.w]||(prop[q.w]={c:0,n:0});z.c+=v;z.n+=q.n;}
   });
-  Object.keys(meses).forEach(function(ym){
-    var parts=ym.split('|'),y=parseInt(parts[0]),m=parseInt(parts[1]);
-    S.workers.forEach(function(w){
-      var pags=S.pagos[pk(w.id,y,m)]||[],totalCobMes=pags.reduce(function(s,p){return s+(parseFloat(p.imp)||0);},0);
-      if(!totalCobMes) return;
-      var diasPorObra={},totalDiasMes=0,td2=dim(y,m);
-      for(var d=1;d<=td2;d++){
-        var dd2=S.days[dk(w.id,y,m,d)];
-        if(!dd2||!dd2.e||(dd2.e!=='W'&&dd2.e!=='X')) continue;
-        var oId2=dd2.oId||'__sin__'; diasPorObra[oId2]=(diasPorObra[oId2]||0)+1; totalDiasMes++;
-      }
-      if(!totalDiasMes) return;
-      Object.keys(diasPorObra).forEach(function(oId3){
-        if(!stats[oId3]) return;
-        var prop=diasPorObra[oId3]/totalDiasMes,cobradoObra=totalCobMes*prop;
-        if(!stats[oId3].cobrado[w.id]) stats[oId3].cobrado[w.id]=0;
-        stats[oId3].cobrado[w.id]+=cobradoObra; stats[oId3].totalCobrado+=cobradoObra;
-      });
+  Object.keys(T).forEach(function(k){
+    var q=T[k],w=ws[q.w],ym=ymN(q.y,q.m); if(soloMes!==null&&soloMes!==undefined&&ym!==soloMes) return;
+    var pag=totCob(q.w,q.y,q.m),ss={sse:0,sst:0,irpf:0};
+    q.c.forEach(function(c){ss.sse+=c.ss;ss.sst+=c.st;ss.irpf+=irpfDe(c);});
+    var obs=q.n?q.ob:{'__sin__':{d:0,j:0}},tar=prop[q.w]?prop[q.w].c/prop[q.w].n:gn?gc/gn:0;
+    Object.keys(obs).forEach(function(o){
+      var b=obs[o],f=q.n?b.d/q.n:1,c=nuevaCuenta();
+      c.dias=b.d; c.pag=q.n?pag*f:0; c.jor=sinSueldo(w)?c.pag:b.j;
+      c.sse=ss.sse*f; c.sst=ss.sst*f; c.irpf=ss.irpf*f;
+      if(!q.ok&&b.d){c.falta=1;c.est=tar*b.d;}
+      var r=R[o]||(R[o]={tot:nuevaCuenta(),mes:{},tra:{}});
+      if(!r.mes[ym]) r.mes[ym]={c:nuevaCuenta(),n:0};
+      if(!r.tra[q.w]) r.tra[q.w]=nuevaCuenta();
+      suma(r.tot,c); suma(r.mes[ym].c,c); if(b.d) r.mes[ym].n++; suma(r.tra[q.w],c);
     });
   });
-  // Sin sueldo conocido: se toma como jornal lo que se le pago
-  S.workers.filter(sinSueldo).forEach(function(w){Object.keys(stats).forEach(function(o){var v=stats[o].cobrado[w.id];if(v){stats[o].coste[w.id]=v;stats[o].totalCoste+=v;}});});
-  Object.keys(stats).forEach(function(o){stats[o].totalCoste=r2(stats[o].totalCoste);});
-  return{stats:stats,obras:todasObras};
+  return R;
+}
+var OAB={};
+function mesFiltro(){var v=document.getElementById('of-mes').value;return v===''?null:+v;}
+function obrasVista(){
+  var v=document.getElementById('of-ver').value,l=S.obras.filter(function(o){return v==='todas'||(v==='arc')===!!o.archivada;});
+  if(v!=='arc') l=l.concat([{id:'__sin__',name:'Sin obra asignada',color:'#aaa'}]);
+  return l;
 }
 function renObraRes(){
-  var container=document.getElementById('obras-res'),result=getObraStats(),stats=result.stats,obras=result.obras,html='';
-  obras.forEach(function(obra){
-    var st=stats[obra.id]; if(!st||(st.totalDias===0&&!st.totalCargas)) return;
-    var pendiente=st.totalCoste-st.totalCobrado,wIds=Object.keys(st.dias);
-    html+='<div class="obra-blq"><div class="obra-blq-head"><div class="obra-dot" style="background:'+(obra.color||'#1D9E75')+'"></div><div class="obra-blq-name">'+obra.name+'</div><div style="text-align:right;"><div style="font-size:14px;font-weight:700;color:#0F6E56;">'+eu(st.totalCoste+st.totalCargas)+'</div><div style="font-size:10px;color:#888;">'+st.totalDias+' dias</div></div></div><div class="obra-stats"><div class="obra-stat"><div class="obra-stat-val green">'+st.totalDias+'</div><div class="obra-stat-lbl">Dias</div></div><div class="obra-stat"><div class="obra-stat-val green">'+st.totalCoste.toLocaleString('es-ES')+' EUR</div><div class="obra-stat-lbl">Jornales</div></div><div class="obra-stat"><div class="obra-stat-val">'+eu(st.totalCargas)+'</div><div class="obra-stat-lbl">Seg. Social y retenciones</div></div><div class="obra-stat"><div class="obra-stat-val green">'+eu(st.totalCoste+st.totalCargas)+'</div><div class="obra-stat-lbl">Coste total</div></div><div class="obra-stat"><div class="obra-stat-val blue">'+Math.round(st.totalCobrado).toLocaleString('es-ES')+' EUR</div><div class="obra-stat-lbl">Pagado</div></div><div class="obra-stat"><div class="obra-stat-val '+(pendiente>0?'ora':pendiente<0?'red':'green')+'">'+Math.round(pendiente).toLocaleString('es-ES')+' EUR</div><div class="obra-stat-lbl">Pendiente</div></div></div><table class="otbl"><thead><tr><th>Trabajador</th><th>Cargo</th><th style="text-align:right;">Dias</th><th style="text-align:right;">Jornales</th><th style="text-align:right;">SS y retenc.</th><th style="text-align:right;">Pagado</th><th style="text-align:right;">Pendiente</th></tr></thead><tbody>';
-    wIds.forEach(function(wId){
-      var w=S.workers.find(function(x){return x.id===wId;}); if(!w) return;
-      var dias=st.dias[wId]||0,coste=st.coste[wId]||0,cobrado=st.cobrado[wId]||0,pdte=coste-cobrado;
-      html+='<tr><td><strong>'+w.name+'</strong></td><td><span class="bge bg-gr">'+(w.c||'—')+'</span></td><td class="nr">'+dias+'</td><td class="nr">'+(coste.toLocaleString('es-ES')+' EUR'+(sinSueldo(w)?'<div style="font-size:10px;color:#993C1D;font-weight:400;">Falta el sueldo: se usa lo pagado</div>':''))+'</td><td class="nr">'+(st.cargas[wId]?eu(st.cargas[wId]):'-')+'</td><td class="nr" style="color:#185FA5;">'+Math.round(cobrado).toLocaleString('es-ES')+' EUR</td><td class="nr" style="color:'+(pdte>0?'#D85A30':'#0F6E56')+';">'+Math.round(pdte).toLocaleString('es-ES')+' EUR</td></tr>';
-    });
-    html+='</tbody><tfoot><tr><td colspan="2"><strong>TOTAL</strong></td><td class="nr">'+st.totalDias+'</td><td class="nr">'+st.totalCoste.toLocaleString('es-ES')+' EUR</td><td class="nr">'+eu(st.totalCargas)+'</td><td class="nr" style="color:#185FA5;">'+Math.round(st.totalCobrado).toLocaleString('es-ES')+' EUR</td><td class="nr" style="color:'+(pendiente>0?'#D85A30':'#0F6E56')+';">'+Math.round(pendiente).toLocaleString('es-ES')+' EUR</td></tr></tfoot></table></div>';
-  });
-  if(!html) html='<div style="text-align:center;padding:3rem;color:#888;">Sin dias asignados a obras aun.</div>';
-  container.innerHTML=html;
+  var sm=document.getElementById('of-mes'),val=sm.value,ms={};
+  Object.keys(S.days).forEach(function(k){var p=k.split('||'),x=S.days[k];if(p.length===4&&x&&(x.e==='W'||x.e==='X'))ms[ymN(+p[1],+p[2])]=1;});
+  sm.innerHTML='<option value="">Todos los meses</option>'+Object.keys(ms).map(Number).sort(function(a,b){return b-a;}).map(function(k){return '<option value="'+k+'">'+MN[k%12]+' '+Math.floor(k/12)+'</option>';}).join('');
+  sm.value=ms[val]?val:'';
+  var R=costesPorObra(mesFiltro()),l=obrasVista().filter(function(o){return R[o.id];}).sort(function(a,b){return totalReal(R[b.id].tot)-totalReal(R[a.id].tot);});
+  document.getElementById('obras-res').innerHTML=l.length?l.map(function(o){return tarjetaObra(o,R[o.id]);}).join(''):'<div style="text-align:center;padding:3rem;color:#666;">No hay obras con días en esta vista.</div>';
+}
+function tarjetaObra(o,r){
+  var t=r.tot,tot=totalReal(t),pend=t.jor-t.pag;
+  function box(a,b,k){return '<div class="obra-stat"><div class="obra-stat-val" style="font-size:15px;'+(k||'')+'">'+b+'</div><div class="obra-stat-lbl" style="color:#555;font-size:11px;">'+a+'</div></div>';}
+  function cab(p){return '<thead><tr><th>'+p+'</th><th class="r">Días</th><th class="r">Jornales</th><th class="r">SS empresa</th><th class="r">SS trabajador</th><th class="r">IRPF</th><th class="r">Total</th></tr></thead>';}
+  function fila(n,c,av){return '<tr><td>'+n+(av?'<div class="ob-av">'+av+'</div>':'')+'</td><td class="nr">'+c.dias+'</td><td class="nr">'+eu(c.jor)+'</td><td class="nr">'+(c.sse?eu(c.sse):'-')+'</td><td class="nr">'+(c.sst?eu(c.sst):'-')+'</td><td class="nr">'+(c.irpf?eu(c.irpf):'-')+'</td><td class="nr"><strong>'+eu(totalReal(c))+'</strong></td></tr>';}
+  var pie='<tfoot>'+fila('TOTAL',t).replace(/<strong>|<\/strong>/g,'')+'</tfoot>';
+  var mes=Object.keys(r.mes).map(Number).sort(function(a,b){return b-a;}).map(function(k){var q=r.mes[k];return fila(MN[k%12]+' '+Math.floor(k/12),q.c,q.c.falta?(q.c.falta===q.n?'Sin nóminas: faltan unos '+eu(q.c.est):'Faltan '+q.c.falta+' de '+q.n+' nóminas: unos '+eu(q.c.est)):'');}).join('');
+  var tra=Object.keys(r.tra).sort(function(a,b){return r.tra[b].dias-r.tra[a].dias;}).map(function(id){
+    var w=S.workers.find(function(x){return x.id===id;}),c=r.tra[id];
+    return fila('<strong>'+esc(w.name)+'</strong>',c,sinSueldo(w)?'Falta su sueldo por día: se usa lo pagado':!(w.s>0)&&c.dias?'Falta su sueldo por día: jornales a cero':'');
+  }).join('');
+  var sinS=Object.keys(r.tra).filter(function(id){var w=S.workers.find(function(x){return x.id===id;});return !(w.s>0)&&r.tra[id].dias;}).length;
+  return '<details class="obra-blq"'+(OAB[o.id]?' open':'')+' ontoggle="OAB[\''+o.id+'\']=this.open"><summary class="obra-blq-head" style="cursor:pointer;"><div class="obra-dot" style="background:'+(o.color||'#1D9E75')+'"></div><div class="obra-blq-name">'+esc(o.name)+(o.archivada?' <span style="font-size:11px;color:#666;font-weight:400;">(archivada)</span>':'')+'<div style="font-size:12px;color:#555;font-weight:400;margin-top:2px;">'+nDias(t.dias)+' - '+Object.keys(r.tra).length+' trabajadores</div></div><div style="text-align:right;"><div style="font-size:16px;font-weight:700;color:#0F6E56;">'+eu(tot)+'</div>'+(t.est?'<div style="font-size:12px;color:#993C1D;">con lo que falta, unos '+eu(tot+t.est)+'</div>':'')+'</div></summary>'+
+    '<div class="obra-stats">'+box('Jornales',eu(t.jor))+box('SS empresa',eu(t.sse))+box('SS trabajador',eu(t.sst))+box('Retenciones IRPF',eu(t.irpf))+box('Coste total',eu(tot),'color:#0F6E56;')+box('Coste medio por día',t.dias?eu((tot+t.est)/t.dias):'-')+box('Pagado a trabajadores',eu(t.pag),'color:#185FA5;')+box('Jornales pendientes',eu(pend),pend>0?'color:#B0441F;':'')+'</div>'+
+    (t.est||sinS?'<div class="ob-info">'+(t.est?'<strong>Coste incompleto.</strong> Hay meses sin nóminas metidas. La Seguridad Social y las retenciones que faltan serían unos <strong>'+eu(t.est)+'</strong>, calculados con lo que cuesta de media cada día trabajado. ':'')+(sinS?sinS+(sinS===1?' trabajador no tiene':' trabajadores no tienen')+' puesto el sueldo por día.':'')+'</div>':'')+
+    '<div class="ob-h">Mes a mes</div><div style="overflow-x:auto;"><table class="otbl">'+cab('Mes')+'<tbody>'+mes+'</tbody>'+pie+'</table></div>'+
+    '<div class="ob-h">Por trabajador</div><div style="overflow-x:auto;"><table class="otbl">'+cab('Trabajador')+'<tbody>'+tra+'</tbody>'+pie+'</table></div></details>';
 }
 function expCSVObras(){
-  var result=getObraStats(),stats=result.stats,obras=result.obras;
-  var esc=function(v){return'"'+String(v).replace(/"/g,'""')+'"';};
-  var csv='GARTIZ - Resumen por Obras\nObra,Trabajador,Cargo,Dias,Jornales,SS y retenciones,Coste total,Pagado,Pendiente\n';
-  obras.forEach(function(obra){
-    var st=stats[obra.id]; if(!st||(st.totalDias===0&&!st.totalCargas)) return;
-    Object.keys(st.dias).forEach(function(wId){
-      var w=S.workers.find(function(x){return x.id===wId;}); if(!w) return;
-      var coste=st.coste[wId]||0,cobrado=st.cobrado[wId]||0;
-      csv+=esc(obra.name)+','+esc(w.name)+','+esc(w.c||'')+','+(st.dias[wId]||0)+','+coste.toFixed(2)+','+(st.cargas[wId]||0).toFixed(2)+','+(coste+(st.cargas[wId]||0)).toFixed(2)+','+cobrado.toFixed(2)+','+(coste-cobrado).toFixed(2)+'\n';
-    });
-    csv+=esc(obra.name)+',TOTAL,,'+st.totalDias+','+st.totalCoste.toFixed(2)+','+st.totalCargas.toFixed(2)+','+(st.totalCoste+st.totalCargas).toFixed(2)+','+st.totalCobrado.toFixed(2)+','+(st.totalCoste-st.totalCobrado).toFixed(2)+'\n\n';
+  var R=costesPorObra(mesFiltro()),q=function(v){return '"'+String(v).replace(/"/g,'""')+'"';},n=function(v){return r2(v).toFixed(2).replace('.',',');};
+  var csv='Obra;Trabajador;Dias;Jornales;SS empresa;SS trabajador;IRPF;Coste total;Estimado que falta;Pagado\n';
+  obrasVista().forEach(function(o){
+    var r=R[o.id]; if(!r) return;
+    function f(a,c){csv+=[q(o.name),q(a),c.dias,n(c.jor),n(c.sse),n(c.sst),n(c.irpf),n(totalReal(c)),n(c.est),n(c.pag)].join(';')+'\n';}
+    Object.keys(r.tra).forEach(function(id){f(S.workers.find(function(x){return x.id===id;}).name,r.tra[id]);});
+    f('TOTAL',r.tot);
   });
-  var blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
-  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='GARTIZ_obras.csv'; a.click();
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'})); a.download='GARTIZ_obras.csv'; a.click();
 }
-
-// ── OBRAS ─────────────────────────────────────────────────────
 function addO(){
   var n=document.getElementById('on2').value.trim(); if(!n) return;
   S.obras.push({id:'o'+Date.now(),name:n,color:PAL[S.obras.length%PAL.length],lastUsed:0});
   document.getElementById('on2').value=''; schedSave(); renO(); toast('Obra anadida');
 }
+function diasObra(id){return Object.keys(S.days).filter(function(k){return S.days[k]&&S.days[k].oId===id;}).length;}
 function delO(id){
-  if(!confirm('Eliminar esta obra?')) return;
+  if(diasObra(id)){toast('Tiene dias apuntados: archivala para no perderlos');return;}
+  if(!confirm('Eliminar esta obra? No tiene ningún día apuntado.')) return;
   S.obras=S.obras.filter(function(o){return o.id!==id;});
-  Object.keys(S.days).forEach(function(k){if(S.days[k]&&S.days[k].oId===id)delete S.days[k].oId;});
   schedSave(); renO(); renCal();
+}
+function archivarO(id){
+  var o=S.obras.find(function(x){return x.id===id;}); if(!o) return;
+  if(o.archivada) delete o.archivada; else o.archivada=true;
+  schedSave(); renO(); renObraRes(); buildMsObraSelect(); toast(o.archivada?'Obra archivada. Sus datos se conservan':'Obra activa de nuevo');
 }
 function openEditObra(id){
   var o=S.obras.find(function(x){return x.id===id;}); if(!o) return;
@@ -1557,9 +1606,12 @@ function renO(){
   var l=document.getElementById('olist'),e=document.getElementById('oempty');
   if(!S.obras.length){l.innerHTML='';e.style.display='block';return;}
   e.style.display='none';
-  l.innerHTML=S.obras.slice().sort(function(a,b){return(b.lastUsed||0)-(a.lastUsed||0);}).map(function(o){
-    return '<div class="obra-item"><div style="width:14px;height:14px;border-radius:50%;background:'+o.color+';flex-shrink:0;border:2px solid rgba(0,0,0,.1);"></div><span style="flex:1;font-size:13px;font-weight:600;">'+o.name+'</span><button class="btn sm" onclick="openEditObra(\''+o.id+'\')">Editar</button><button class="btn r sm" onclick="delO(\''+o.id+'\')">Eliminar</button></div>';
-  }).join('');
+  function it(o){
+    var n=diasObra(o.id);
+    return '<div class="obra-item"><div style="width:14px;height:14px;border-radius:50%;background:'+o.color+';flex-shrink:0;border:2px solid rgba(0,0,0,.1);"></div><span style="flex:1;font-size:13px;font-weight:600;">'+esc(o.name)+'<span style="font-weight:400;color:#666;font-size:12px;"> - '+nDias(n)+'</span></span><button class="btn sm" onclick="openEditObra(\''+o.id+'\')">Editar</button><button class="btn sm" onclick="archivarO(\''+o.id+'\')">'+(o.archivada?'Reactivar':'Archivar')+'</button>'+(n?'':'<button class="btn r sm" onclick="delO(\''+o.id+'\')">Eliminar</button>')+'</div>';
+  }
+  var ar=obrasOrd(true).filter(function(o){return o.archivada;});
+  l.innerHTML=obrasOrd().map(it).join('')+(ar.length?'<details style="margin-top:16px;"><summary style="cursor:pointer;font-size:14px;font-weight:700;padding:8px 0;">Archivadas ('+ar.length+')</summary>'+ar.map(it).join('')+'</details>':'');
 }
 
 // ── TRABAJADORES ──────────────────────────────────────────────
@@ -1569,11 +1621,11 @@ function addW(){
   ['wn','ws','we','wc'].forEach(function(id){document.getElementById(id).value='';});
   schedSave(); renW(); renCal(); toast('Trabajador anadido');
 }
-// Como cobra: 'dia' = dinero fijo por dia, 'conv' = segun convenio (lo que diga la nomina)
-var MODO={dia:['DIA','Cobra por dia, dinero fijo'],conv:['CONV','Por convenio, lo que diga la nomina']};
+// Cómo cobra: 'dia' = dinero fijo por dia, 'conv' = según convenio (lo que diga la nómina)
+var MODO={dia:['DIA','Cobra por día, dinero fijo'],conv:['CONV','Por convenio, lo que diga la nómina']};
 function btnModo(w){
   var q=MODO[w.modo]?w.modo:'nd';
-  return '<select class="md '+q+'" aria-label="Como cobra '+esc(w.name)+'" title="'+(MODO[w.modo]?MODO[w.modo][1]:'Elige como cobra')+'" onchange="cambiarModo(\''+w.id+'\',this.value)"><option value=""'+(q==='nd'?' selected':'')+'>Elegir</option><option value="dia"'+(q==='dia'?' selected':'')+'>Por d&iacute;a</option><option value="conv"'+(q==='conv'?' selected':'')+'>Convenio</option></select>';
+  return '<select class="md '+q+'" aria-label="Cómo cobra '+esc(w.name)+'" title="'+(MODO[w.modo]?MODO[w.modo][1]:'Elige cómo cobra')+'" onchange="cambiarModo(\''+w.id+'\',this.value)"><option value=""'+(q==='nd'?' selected':'')+'>Elegir</option><option value="dia"'+(q==='dia'?' selected':'')+'>Por d&iacute;a</option><option value="conv"'+(q==='conv'?' selected':'')+'>Convenio</option></select>';
 }
 function cambiarModo(id,v){
   var w=S.workers.find(function(x){return x.id===id;}); if(!w) return;
@@ -1629,8 +1681,8 @@ function renW(){
   if(!S.workers.length){l.innerHTML='';e.style.display='block';return;}
   e.style.display='none';
   function ficha(w){
-    var falta=!(w.s>0)?'<div style="font-size:11px;color:#993C1D;font-weight:700;">Falta el sueldo por dia</div>':'';
-    return '<div class="wcard"'+(w.baja?' style="background:#fafafa;"':'')+'>'+btnModo(w)+'<div class="ava">'+esc(ini(w.name))+'</div><div style="flex:1;min-width:160px;"><div style="font-size:13px;font-weight:700;">'+esc(w.name)+'</div><div style="font-size:11px;color:#888;">'+esc(w.c||'')+' - '+(w.s||0)+'EUR/dia'+(w.ex?' - Extra '+w.ex+'EUR':'')+(w.baja?' - Baja: '+fFecha(w.baja):'')+'</div>'+(w.nota?'<div style="font-size:11px;color:#666;">'+esc(w.nota)+'</div>':'')+falta+'</div><div style="display:flex;gap:6px;"><button class="btn sm" onclick="openEditW(\''+w.id+'\')">Editar</button>'+
+    var falta=!(w.s>0)?'<div style="font-size:11px;color:#993C1D;font-weight:700;">Falta el sueldo por día</div>':'';
+    return '<div class="wcard"'+(w.baja?' style="background:#fafafa;"':'')+'>'+btnModo(w)+'<div class="ava">'+esc(ini(w.name))+'</div><div style="flex:1;min-width:160px;"><div style="font-size:13px;font-weight:700;">'+esc(w.name)+'</div><div style="font-size:11px;color:#888;">'+esc(w.c||'')+' - '+(w.s||0)+'€/día'+(w.ex?' - Extra '+w.ex+'€':'')+(w.baja?' - Baja: '+fFecha(w.baja):'')+'</div>'+(w.nota?'<div style="font-size:11px;color:#666;">'+esc(w.nota)+'</div>':'')+falta+'</div><div style="display:flex;gap:6px;"><button class="btn sm" onclick="openEditW(\''+w.id+'\')">Editar</button>'+
       (w.baja?'<button class="btn sm" onclick="altaW(\''+w.id+'\')">Reactivar</button>':usado(w.id)?'<button class="btn r sm" onclick="bajaW(\''+w.id+'\')">Dar de baja</button>':'<button class="btn r sm" onclick="delW(\''+w.id+'\')">Eliminar</button>')+'</div></div>';
   }
   var act=S.workers.filter(function(w){return !w.baja;}),baj=S.workers.filter(function(w){return w.baja;});
@@ -1653,22 +1705,22 @@ function renRes(){
   document.getElementById('scards').innerHTML=
     '<div class="scard"><div class="slbl">Trabajadores</div><div class="sval">'+rows.length+'</div></div>'+
     '<div class="scard"><div class="slbl">Dias trab.</div><div class="sval">'+tD+'</div></div>'+
-    '<div class="scard"><div class="slbl">Bruto total</div><div class="sval green">'+tB.toLocaleString('es-ES')+' EUR</div></div>'+
-    '<div class="scard"><div class="slbl">Nominas transf.</div><div class="sval blue">'+tNom.toLocaleString('es-ES')+' EUR</div></div>'+
-    '<div class="scard"><div class="slbl">Efectivo</div><div class="sval">'+tEf.toLocaleString('es-ES')+' EUR</div></div>'+
-    '<div class="scard"><div class="slbl">Transferencia</div><div class="sval">'+tTr.toLocaleString('es-ES')+' EUR</div></div>'+
-    '<div class="scard"><div class="slbl">Saldo total</div><div class="sval '+(tS>0?'ora':tS<0?'red':'green')+'">'+tS.toLocaleString('es-ES')+' EUR</div></div>';
-  document.getElementById('rt-head').innerHTML='<tr><th>Trabajador</th><th>Cargo</th><th>Dias</th><th>Bruto</th><th>Nomina (transf.)</th><th>Resto efectivo</th><th>Cobrado transf.</th><th>Cobrado efect.</th><th>Saldo</th></tr>';
+    '<div class="scard"><div class="slbl">Bruto total</div><div class="sval green">'+tB.toLocaleString('es-ES')+' €</div></div>'+
+    '<div class="scard"><div class="slbl">Nóminas transf.</div><div class="sval blue">'+tNom.toLocaleString('es-ES')+' €</div></div>'+
+    '<div class="scard"><div class="slbl">Efectivo</div><div class="sval">'+tEf.toLocaleString('es-ES')+' €</div></div>'+
+    '<div class="scard"><div class="slbl">Transferencia</div><div class="sval">'+tTr.toLocaleString('es-ES')+' €</div></div>'+
+    '<div class="scard"><div class="slbl">Saldo total</div><div class="sval '+(tS>0?'ora':tS<0?'red':'green')+'">'+tS.toLocaleString('es-ES')+' €</div></div>';
+  document.getElementById('rt-head').innerHTML='<tr><th>Trabajador</th><th>Cargo</th><th>Días</th><th>Bruto</th><th>Nómina (transf.)</th><th>Resto efectivo</th><th>Cobrado transf.</th><th>Cobrado efect.</th><th>Saldo</th></tr>';
   document.getElementById('rt-body').innerHTML=rows.length?rows.map(function(r){
     var re=r.nom>0?Math.max(0,r.bruto-r.nom):0;
     var sCls=r.saldo>0?'bg-b':r.saldo<0?'bg-neg':'bg-g';
-    return '<tr><td><strong>'+r.w.name+'</strong></td><td><span class="bge bg-gr">'+(r.w.c||'—')+'</span></td><td>'+r.wd+'</td><td>'+r.bruto.toLocaleString('es-ES')+' EUR</td><td>'+(r.nom>0?'<span class="bge bg-b">'+r.nom.toLocaleString('es-ES')+' EUR</span>':'-')+'</td><td>'+(r.nom>0?'<span class="bge bg-ora">'+re.toLocaleString('es-ES')+' EUR</span>':'-')+'</td><td>'+(r.tr?r.tr.toLocaleString('es-ES')+' EUR':'-')+'</td><td>'+(r.ef?r.ef.toLocaleString('es-ES')+' EUR':'-')+'</td><td><span class="bge '+sCls+'">'+r.saldo.toLocaleString('es-ES')+' EUR</span></td></tr>';
+    return '<tr><td><strong>'+r.w.name+'</strong></td><td><span class="bge bg-gr">'+(r.w.c||'—')+'</span></td><td>'+r.wd+'</td><td>'+r.bruto.toLocaleString('es-ES')+' €</td><td>'+(r.nom>0?'<span class="bge bg-b">'+r.nom.toLocaleString('es-ES')+' €</span>':'-')+'</td><td>'+(r.nom>0?'<span class="bge bg-ora">'+re.toLocaleString('es-ES')+' €</span>':'-')+'</td><td>'+(r.tr?r.tr.toLocaleString('es-ES')+' €':'-')+'</td><td>'+(r.ef?r.ef.toLocaleString('es-ES')+' €':'-')+'</td><td><span class="bge '+sCls+'">'+r.saldo.toLocaleString('es-ES')+' €</span></td></tr>';
   }).join(''):'<tr><td colspan="9" style="text-align:center;padding:1.5rem;color:#888;">Sin datos.</td></tr>';
 }
 function expCSV(){
   var rows=getRows(),y=S.y,m=S.m,sems=buildSems(y,m);
   var esc=function(v){return'"'+String(v).replace(/"/g,'""')+'"';};
-  var csv='GARTIZ Nominas '+MN[m]+' '+y+'\n\nRESUMEN\nTrabajador,Cargo,Dias,Extras,Festivos,Bajas,Vacaciones,Baja Laboral,Bruto,Nomina transf,Resto efect,Cobrado transf,Cobrado efect,Saldo\n';
+  var csv='GARTIZ Nóminas '+MN[m]+' '+y+'\n\nRESUMEN\nTrabajador,Cargo,Dias,Extras,Festivos,Bajas,Vacaciones,Baja Laboral,Bruto,Nómina transf,Resto efect,Cobrado transf,Cobrado efect,Saldo\n';
   rows.forEach(function(r){
     var re=r.nom>0?Math.max(0,r.bruto-r.nom):0;
     csv+=esc(r.w.name)+','+esc(r.w.c||'')+','+r.wd+','+r.ec+','+r.fest+','+r.baja+','+(r.vac||0)+','+(r.bl||0)+','+r.bruto+','+r.nom+','+re+','+r.tr+','+r.ef+','+r.saldo+'\n';
@@ -1687,7 +1739,7 @@ function toggleMultiSel(){
   if(eraseMode) toggleErase();
   multiSelMode=!multiSelMode; multiSel=[];
   var btn=document.getElementById('multisel-btn');
-  if(btn){btn.style.background=multiSelMode?'#1D4ED8':'#3B82F6';btn.textContent=multiSelMode?'Salir seleccion':'Seleccion multiple';}
+  if(btn){btn.style.background=multiSelMode?'#1D4ED8':'#3B82F6';btn.textContent=multiSelMode?'Salir seleccion':'Selección múltiple';}
   var bar=document.getElementById('multisel-bar'); if(bar) bar.classList.toggle('on',multiSelMode);
   if(multiSelMode) buildMsObraSelect();
   updateMsCount(); renCal();
@@ -1695,7 +1747,7 @@ function toggleMultiSel(){
 function cancelMultiSel(){
   multiSelMode=false; multiSel=[];
   var btn=document.getElementById('multisel-btn');
-  if(btn){btn.style.background='#3B82F6';btn.textContent='Seleccion multiple';}
+  if(btn){btn.style.background='#3B82F6';btn.textContent='Selección múltiple';}
   var bar=document.getElementById('multisel-bar'); if(bar) bar.classList.remove('on');
   renCal();
 }
@@ -1708,7 +1760,7 @@ function toggleMultiSelDay(wId,d){
   updateMsCount(); renCal();
 }
 function applyMultiSel(estado){
-  if(!multiSel.length){toast('Selecciona al menos un dia');return;}
+  if(!multiSel.length){toast('Selecciona al menos un día');return;}
   var obraId=(document.getElementById('ms-obra')||{}).value||'';
   for(var i=0;i<multiSel.length;i++){
     var sel=multiSel[i];
@@ -1719,10 +1771,10 @@ function applyMultiSel(estado){
       if(obraId){var ob=S.obras.find(function(x){return x.id===obraId;});if(ob)ob.lastUsed=Date.now();}
     }
   }
-  schedSave(); toast(multiSel.length+' dias actualizados'); cancelMultiSel();
+  schedSave(); toast(multiSel.length+' días actualizados'); cancelMultiSel();
 }
 function applyMultiSelObra(){
-  if(!multiSel.length){toast('Selecciona al menos un dia');return;}
+  if(!multiSel.length){toast('Selecciona al menos un día');return;}
   var obraId=document.getElementById('ms-obra').value;
   for(var i=0;i<multiSel.length;i++){
     var sel=multiSel[i],ex=S.days[sel.key]||{e:'W'};
@@ -1730,7 +1782,7 @@ function applyMultiSelObra(){
     ex.oId=obraId; ex.lugar=''; S.days[sel.key]=ex;
     if(obraId){var o=S.obras.find(function(x){return x.id===obraId;});if(o)o.lastUsed=Date.now();}
   }
-  schedSave(); toast(multiSel.length+' dias asignados'); cancelMultiSel();
+  schedSave(); toast(multiSel.length+' días asignados'); cancelMultiSel();
 }
 
 // ── BACKUP JSON ───────────────────────────────────────────────
