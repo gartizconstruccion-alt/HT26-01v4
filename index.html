@@ -58,16 +58,23 @@ table.cal td.hoy{background:#E9EBFB;border-left:2px solid #1F2AA5;border-right:2
 .nt{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #eee;padding:10px 4px;font:inherit;font-size:13px;color:#1a1a1a;cursor:pointer;}
 .nt:hover,.nt:focus-visible{background:#F1F3FC;}
 .nt small{display:block;color:#666;font-size:11px;margin-bottom:2px;}
-.md{flex-shrink:0;width:44px;padding:5px 0;border-radius:5px;border:1px solid;font:700 10px Arial,sans-serif;text-align:center;cursor:pointer;}
+.md{flex-shrink:0;width:86px;padding:5px 2px;border-radius:5px;border:1px solid;font:700 11px Arial,sans-serif;cursor:pointer;}
 .md.dia{background:#E6F1FB;color:#0C447C;border-color:#9CC4EA;}
 .md.conv{background:#F0E8FB;color:#54278F;border-color:#C9B1E8;}
 .md.nd{background:#fff;color:#666;border-color:#bbb;border-style:dashed;}
 @media(max-width:600px){
 table.cal td.nc,table.cal thead th.sl{min-width:104px;max-width:104px;white-space:normal;}
 table.cal td.nc>div{flex-direction:column;align-items:flex-start!important;gap:3px!important;}
-table.cal td.nc .md{padding:3px 0;}
+table.cal td.nc .md{padding:4px 0;}
+.fa-g{grid-template-columns:minmax(0,1fr) 44px 40px 72px;gap:4px;}
 th.sl .cobra{display:none!important;}
 }
+.fa-g{display:inline-grid;grid-template-columns:minmax(0,1fr) 62px 62px 84px;gap:6px;width:calc(100% - 22px);align-items:center;}
+.fa-g .nr{text-align:right;}
+.fa-c{padding:9px 4px 9px 22px;border-bottom:1px solid #ddd;font-size:14px;}
+.fa-c .fa-g{width:100%;}
+.fa-d{border-bottom:1px solid #eee;}
+.fa-d summary{padding:11px 4px;cursor:pointer;font-size:14px;}
 .imp-tbl{width:100%;border-collapse:collapse;font-size:12px;}
 .imp-tbl th{text-align:left;font-size:11px;padding:6px;border-bottom:1px solid #ddd;white-space:nowrap;}
 .imp-tbl td{padding:6px;border-bottom:1px solid #f0f0f0;vertical-align:top;}
@@ -486,12 +493,13 @@ table.otbl tfoot td{background:#E8F5F0;font-weight:700;border-top:2px solid #1D9
 
 <div class="mbg" id="m-faltas" onclick="if(event.target===this)mclose('m-faltas')">
   <div class="mdl" style="max-width:820px;width:100%;max-height:88vh;display:flex;flex-direction:column;">
-    <h3>Faltas de asistencia</h3>
+    <h3>Faltas, bajas y vacaciones</h3>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
       <button class="btn" aria-label="Anterior" onclick="moverFaltas(-1)">&#8592;</button>
       <strong id="fa-ttl" style="min-width:130px;text-align:center;font-size:14px;"></strong>
       <button class="btn" aria-label="Siguiente" onclick="moverFaltas(1)">&#8594;</button>
-      <button class="btn" id="fa-modo" style="margin-left:auto;" onclick="FA.anio=!FA.anio;renFaltas()"></button>
+      <select id="fa-tipo" aria-label="Que ver en el a&ntilde;o" onchange="FA.tipo=this.value;renFaltas()" style="margin-left:auto;"><option value="A">Faltas</option><option value="B">Bajas</option><option value="V">Vacaciones</option></select>
+      <button class="btn" id="fa-modo" onclick="FA.anio=!FA.anio;renFaltas()"></button>
     </div>
     <div id="fa-lista" style="overflow:auto;"></div>
     <div class="mact"><button class="btn" onclick="mclose('m-faltas')">Cerrar</button></div>
@@ -818,11 +826,14 @@ function verNotas(){
   }).join(''):'<p style="color:#666;font-size:13px;">Este mes no hay notas. Para poner una, toca un dia del calendario y escribe en Nota.</p>';
   document.getElementById('m-notas').classList.add('on');
 }
-// ── FALTAS (dias marcados como Ausencia) ──
-var FA={y:0,m:0,anio:false};
+// ── FALTAS, BAJAS Y VACACIONES ──
+// A = faltas (Ausencia), B = bajas (Baja y Baja laboral), V = vacaciones
+var FA={y:0,m:0,anio:false,tipo:'A'};
+var TFA={A:['Faltas','Falta','#993C1D'],B:['Bajas','Baja','#9D174D'],V:['Vacaciones','Vacaciones','#0E5F6B']};
+function tipoFalta(e){return e==='A'?'A':(e==='B'||e==='L')?'B':e==='V'?'V':'';}
 function faltasDe(id,y,m){
-  var r=[];
-  for(var d=1;d<=dim(y,m);d++){var x=S.days[dk(id,y,m,d)];if(x&&x.e==='A') r.push({d:d,t:x.nota||''});}
+  var r={A:0,B:0,V:0,l:[]};
+  for(var d=1;d<=dim(y,m);d++){var x=S.days[dk(id,y,m,d)],t=x?tipoFalta(x.e):'';if(t){r[t]++;r.l.push({d:d,k:t,e:x.e,t:x.nota||''});}}
   return r;
 }
 function nDias(n){return n+(n===1?' dia':' dias');}
@@ -833,23 +844,26 @@ function renFaltas(){
   var y=FA.y,m=FA.m,l=document.getElementById('fa-lista');
   document.getElementById('fa-ttl').textContent=FA.anio?String(y):MN[m]+' '+y;
   document.getElementById('fa-modo').textContent=FA.anio?'Ver por mes':'Ver todo el ano'.replace('ano','a\u00f1o');
-  function ord(a,b){return b.n-a.n||a.w.name.localeCompare(b.w.name);}
+  document.getElementById('fa-tipo').style.display=FA.anio?'':'none';
+  document.getElementById('fa-tipo').value=FA.tipo;
+  var K=['A','B','V'],vacio='<span style="color:#999;">-</span>';
   if(!FA.anio){
-    var f=S.workers.map(function(w){var q=faltasDe(w.id,y,m);return {w:w,f:q,n:q.length};}).filter(function(q){return q.n;}).sort(ord);
-    var tot=f.reduce(function(a,b){return a+b.n;},0);
-    l.innerHTML=f.length?f.map(function(q){
-      return '<details style="border-bottom:1px solid #eee;"><summary style="padding:11px 4px;cursor:pointer;font-size:14px;"><span style="display:inline-flex;width:calc(100% - 22px);justify-content:space-between;gap:12px;"><span>'+esc(q.w.name)+'</span><strong style="white-space:nowrap;">'+nDias(q.n)+'</strong></span></summary><div style="padding:0 4px 8px 20px;">'+q.f.map(function(d){
-        return '<button class="nt" style="padding:7px 4px;" onclick="irFalta(\''+q.w.id+'\','+y+','+m+','+d.d+')">'+DN[new Date(y,m,d.d).getDay()]+' '+d.d+(d.t?' - '+esc(d.t):' - <span style="color:#666;">sin motivo apuntado</span>')+'</button>';
+    var f=S.workers.map(function(w){return {w:w,f:faltasDe(w.id,y,m)};}).filter(function(q){return q.f.l.length;}).sort(function(a,b){return b.f.A-a.f.A||b.f.B-a.f.B||b.f.V-a.f.V||a.w.name.localeCompare(b.w.name);});
+    var fila=function(n,c){return '<span class="fa-g"><span>'+n+'</span>'+K.map(function(k){return '<span class="nr"'+(c[k]?' style="color:'+TFA[k][2]+';font-weight:700;"':'')+'>'+(c[k]||vacio)+'</span>';}).join('')+'</span>';};
+    var tot={A:0,B:0,V:0}; f.forEach(function(q){K.forEach(function(k){tot[k]+=q.f[k];});});
+    l.innerHTML=f.length?'<div class="fa-c">'+'<span class="fa-g" style="font-size:12px;font-weight:700;"><span>Trabajador</span>'+K.map(function(k){return '<span class="nr">'+TFA[k][0]+'</span>';}).join('')+'</span></div>'+f.map(function(q){
+      return '<details class="fa-d"><summary>'+fila(esc(q.w.name),q.f)+'</summary><div style="padding:0 4px 8px 20px;">'+q.f.l.map(function(d){
+        return '<button class="nt" style="padding:7px 4px;" onclick="irFalta(\''+q.w.id+'\','+y+','+m+','+d.d+')"><strong style="color:'+TFA[d.k][2]+';">'+(d.e==='L'?'Baja laboral':TFA[d.k][1])+'</strong> '+DN[new Date(y,m,d.d).getDay()]+' '+d.d+(d.t?' - '+esc(d.t):'')+'</button>';
       }).join('')+'</div></details>';
-    }).join('')+'<div style="display:flex;justify-content:space-between;padding:11px 4px;font-size:14px;font-weight:700;"><span>Total</span><span>'+nDias(tot)+'</span></div>':'<p style="font-size:13px;color:#666;">Nadie tiene faltas apuntadas este mes.</p>';
+    }).join('')+'<div class="fa-c" style="font-weight:700;">'+fila('Total dias',tot)+'</div>':'<p style="font-size:13px;color:#666;">No hay faltas, bajas ni vacaciones apuntadas este mes.</p>';
   } else {
-    var g=S.workers.map(function(w){var c=MN.map(function(_,i){return faltasDe(w.id,y,i).length;});return {w:w,c:c,n:c.reduce(function(a,b){return a+b;},0)};}).filter(function(q){return q.n;}).sort(ord);
+    var g=S.workers.map(function(w){var c=MN.map(function(_,i){return faltasDe(w.id,y,i)[FA.tipo];});return {w:w,c:c,n:c.reduce(function(a,b){return a+b;},0)};}).filter(function(q){return q.n;}).sort(function(a,b){return b.n-a.n||a.w.name.localeCompare(b.w.name);});
     var sc=MN.map(function(_,i){return g.reduce(function(a,q){return a+q.c[i];},0);});
-    l.innerHTML=g.length?'<table class="imp-tbl"><thead><tr><th>Trabajador</th>'+MN.map(function(n){return '<th class="nr">'+n.slice(0,3)+'</th>';}).join('')+'<th class="nr">Total</th></tr></thead><tbody>'+g.map(function(q){
-      return '<tr><td>'+esc(q.w.name)+(q.w.baja?' <span style="color:#666;">(baja)</span>':'')+'</td>'+q.c.map(function(n){return '<td class="nr">'+(n||'<span style="color:#999;">-</span>')+'</td>';}).join('')+'<td class="nr"><strong>'+q.n+'</strong></td></tr>';
-    }).join('')+'<tr style="font-weight:700;"><td>Total</td>'+sc.map(function(n){return '<td class="nr">'+(n||'-')+'</td>';}).join('')+'<td class="nr">'+sc.reduce(function(a,b){return a+b;},0)+'</td></tr></tbody></table>':'<p style="font-size:13px;color:#666;">No hay faltas apuntadas este ano.</p>'.replace('ano.','a\u00f1o.');
+    l.innerHTML=g.length?'<table class="imp-tbl"><thead><tr><th>'+TFA[FA.tipo][0]+'</th>'+MN.map(function(n){return '<th class="nr">'+n.slice(0,3)+'</th>';}).join('')+'<th class="nr">Total</th></tr></thead><tbody>'+g.map(function(q){
+      return '<tr><td>'+esc(q.w.name)+(q.w.baja?' <span style="color:#666;">(ya no esta)</span>':'')+'</td>'+q.c.map(function(n){return '<td class="nr">'+(n||vacio)+'</td>';}).join('')+'<td class="nr"><strong>'+q.n+'</strong></td></tr>';
+    }).join('')+'<tr style="font-weight:700;"><td>Total</td>'+sc.map(function(n){return '<td class="nr">'+(n||'-')+'</td>';}).join('')+'<td class="nr">'+sc.reduce(function(a,b){return a+b;},0)+'</td></tr></tbody></table>':'<p style="font-size:13px;color:#666;">Nada apuntado en '+y+'.</p>';
   }
-  l.innerHTML+='<p style="font-size:11px;color:#666;margin:8px 4px 0;">Solo cuenta los dias marcados como Ausencia. No incluye bajas, vacaciones ni festivos.</p>';
+  l.innerHTML+='<p style="font-size:11px;color:#666;margin:8px 4px 0;">Dias marcados en el calendario. Faltas son las ausencias; en bajas entran Baja y Baja laboral. Toca un nombre para ver las fechas.</p>';
 }
 // ── HISTORIAL (lo escribe la base de datos en cada guardado) ──
 var HIST={trab:'',clave:null,filas:[]};
@@ -988,7 +1002,7 @@ function renCal(){
     cols.push({t:'d',d:d});
     if(semMap[d]!==semMap[d+1]||d===total) cols.push({t:'s',idx:semMap[d],s:sems[semMap[d]]});
   }
-  var th='<tr><th class="sl"><span class="cobra" style="display:inline-block;width:52px;">Cobra</span>Trabajador</th>';
+  var th='<tr><th class="sl"><span class="cobra" style="display:inline-block;width:94px;">Cobra</span>Trabajador</th>';
   cols.forEach(function(c){
     if(c.t==='d'){
       var dw=new Date(y,m,c.d).getDay();
@@ -1557,11 +1571,16 @@ function addW(){
 }
 // Como cobra: 'dia' = dinero fijo por dia, 'conv' = segun convenio (lo que diga la nomina)
 var MODO={dia:['DIA','Cobra por dia, dinero fijo'],conv:['CONV','Por convenio, lo que diga la nomina']};
-function btnModo(w){var q=MODO[w.modo]||['?','Sin definir'];return '<button class="md '+(MODO[w.modo]?w.modo:'nd')+'" title="'+q[1]+'. Toca para cambiar" aria-label="Como cobra: '+q[1]+'" onclick="cambiarModo(\''+w.id+'\')">'+(w.modo==='dia'?'D&Iacute;A':q[0])+'</button>';}
-function cambiarModo(id){
+function btnModo(w){
+  var q=MODO[w.modo]?w.modo:'nd';
+  return '<select class="md '+q+'" aria-label="Como cobra '+esc(w.name)+'" title="'+(MODO[w.modo]?MODO[w.modo][1]:'Elige como cobra')+'" onchange="cambiarModo(\''+w.id+'\',this.value)"><option value=""'+(q==='nd'?' selected':'')+'>Elegir</option><option value="dia"'+(q==='dia'?' selected':'')+'>Por d&iacute;a</option><option value="conv"'+(q==='conv'?' selected':'')+'>Convenio</option></select>';
+}
+function cambiarModo(id,v){
   var w=S.workers.find(function(x){return x.id===id;}); if(!w) return;
-  if(w.modo==='dia') w.modo='conv'; else if(w.modo==='conv') delete w.modo; else w.modo='dia';
-  schedSave(); renCal(); renW(); toast(w.name+': '+(MODO[w.modo]?MODO[w.modo][1]:'sin definir').toLowerCase());
+  if(MODO[v]) w.modo=v; else delete w.modo;
+  var c=document.getElementById('cal-wrap'),x=c.scrollLeft,y=c.scrollTop;
+  schedSave(); renCal(); renW(); c.scrollLeft=x; c.scrollTop=y;
+  toast(w.name+': '+(MODO[w.modo]?MODO[w.modo][1]:'sin definir').toLowerCase());
 }
 function usado(id){
   var pre=id+'||';
